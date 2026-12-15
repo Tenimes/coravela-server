@@ -1,7 +1,7 @@
 __pycache__/
 *.pyc
 .venv/
-output/
+cache/
 workspace/
 database/node_cache/
 database/region_cache/

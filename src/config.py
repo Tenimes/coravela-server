@@ -13,7 +13,7 @@ REGION_TO_ZONE_FILE = DATABASE_DIR / "region_to_zone.json"
 REGION_CACHE_DIR = DATABASE_DIR / "region_cache"
 MATCH_INFO_FILE = DATABASE_DIR / "match_info.json"   # optional: demo stem -> list of tags ("tier1", "playoffs", ...):
                                                    # the tell engine's triggers by opponent and match type
-OUTPUT_DIR = BASE_DIR / "output"
+OUTPUT_DIR = BASE_DIR / "cache"          # the parsed demos (.cache), nav distances, slider settings, hand labels, exports
 
 # ─────────────────────────── demo / timing ───────────────────────────────────
 

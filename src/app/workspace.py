@@ -11,7 +11,7 @@ from pathlib import Path
 from src import config
 from src.report import match_names
 
-DEFAULT_ROOT = config.BASE_DIR / "workspace"
+DEFAULT_ROOT = config.BASE_DIR.parent / "workspace"      # beside the repository: teams and demos are data, not code
 _ROOT: Path = DEFAULT_ROOT
 
 SIDES = ("T", "CT")
