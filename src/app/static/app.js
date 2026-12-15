@@ -20,6 +20,7 @@ import { INDICATOR_TABS, SECTION_OF, href, match, onSide, route } from './routes
 import { useIcons } from './components/symbol.js';
 import { setTeam } from './components/roster_shown.js';
 import { listen as rowClicks } from './components/row_click.js';
+import { claim, forgetTab } from './owner.js';
 
 const api = createApi();
 const $ = (sel) => document.querySelector(sel);
@@ -402,16 +403,25 @@ function watchTop() {
 }
 
 /** The logged-in user in the sidebar's foot, with Log out (an app without users shows nothing). A login through the
- * browser's own prompt (HTTP Basic) cannot be logged out from the page, so it gets no button. */
+ * browser's own prompt (HTTP Basic) cannot be logged out from the page, so it gets no button. Awaited before the first
+ * view: the browser's chats and settings must be this user's by then (owner.js). */
 async function showUser() {
   let me;
   try { me = await api.get('/me'); } catch { return; }
   if (!me || !me.user) return;
+  const user = me.user.username;
+  claim(user);
+  // another login in another tab: this tab still shows the last user's chats, so it starts again
+  document.addEventListener('visibilitychange', async () => {
+    if (document.hidden) return;
+    const now = await api.get('/me').catch(() => null);
+    if (now && now.user && now.user.username !== user) location.reload();
+  });
   $('#user-name').textContent = me.user.name;
   $('#user-sub').textContent = me.user.expires ? `Access until ${new Date(me.user.expires).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}` : '';
   $('#logout').hidden = me.user.basic;
   $('#logout').addEventListener('click', async () => {
-    try { await api.post('/logout'); } finally { location.replace('/login'); }
+    try { await api.post('/logout'); } finally { forgetTab(); location.replace('/login'); }
   });
   $('#user').hidden = false;
 }
@@ -420,7 +430,7 @@ async function boot() {
   try { state.manifest = await api.get('/app'); } catch (e) { console.error('the app manifest did not load', e); }
   document.documentElement.toggleAttribute('data-read-only', !!state.manifest.read_only);
   useIcons(state.manifest.icons);
-  showUser();
+  await showUser();
   fetch('/lib/theme/logo.svg').then((res) => (res.ok ? res.text() : '')).then((svg) => { if (svg) el.logo.innerHTML = svg; });
   state.replay = await loadReplay();
   await refreshTeams();
