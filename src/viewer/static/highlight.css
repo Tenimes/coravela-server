@@ -1,0 +1,18 @@
+/* a round's highlights (highlight.js list()): in the indicator pages' reviewer and the coach viewer's round panel,
+   each with its time as a jump button, the Focus switch; amber as the map draws them (theme tokens only) */
+.rh { border-left: 2px solid var(--accent); padding: 4px 0 4px 10px; font-size: var(--fs-sm); }
+.rh[hidden] { display: none; }
+.rh-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+.rh-head b { color: var(--accent); }
+.rh-focus { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; color: var(--text-2); }
+.rh-focus input { accent-color: var(--accent); margin: 0; }
+.rh-pick { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-bottom: 4px; color: var(--text-2); }
+.rh-pick label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+.rh-pick input { accent-color: var(--accent); margin: 0; }
+.rh-list li.on > span { color: var(--accent); }
+.rh-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+.rh-list li { display: flex; align-items: baseline; gap: 8px; line-height: 1.35; }
+.rh-list button { flex: none; min-width: 52px; padding: 1px 6px; font: inherit; font-variant-numeric: tabular-nums;
+  color: var(--accent); background: var(--accent-soft); border: 1px solid rgba(var(--accent-rgb), 0.45); border-radius: 4px; cursor: pointer; }
+.rh-list button:hover { color: var(--accent-ink); background: var(--accent); }
+.rh-list .faint { color: var(--text-3); }

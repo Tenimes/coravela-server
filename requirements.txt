@@ -1,0 +1,21 @@
+# Direct dependencies only; pip resolves their own requirements.
+anthropic==2.14.0
+awpy==2.0.2
+demoparser2==0.42.2
+embreex==4.4.0
+Flask==3.1.3
+matplotlib==3.10.8
+numpy==2.4.2
+pandas==3.0.0
+pillow==12.1.1
+pyarrow==23.0.1
+scipy==1.17.0
+# Demo intake (src/app/pipeline/unpack.py): uploads may be archives. zip, tar, gz, bz2, xz come from the standard
+# library. py7zr: .7z, pure Python (works on Windows), maintained, streams each member to our own writer so every byte
+# is counted. rarfile: .rar (HLTV ships them); reads the headers in Python (names, links, sizes checked before any
+# data) and takes the data from the unrar or bsdtar program, run with an argument list (no shell): the server needs
+# one of them (Linux: apt install unrar or libarchive-tools; Windows 10+ ships bsdtar as tar.exe). backports.zstd:
+# .zst (Python 3.14's compression.zstd; py7zr already needs it).
+py7zr==1.1.4
+rarfile==4.5
+backports.zstd==1.8.1; python_version < "3.14"

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Replay harness</title>
+<!-- The replay component without the shell (src/app/static/components/replay.js): open it over the page in either
+     mode, or mount it inline, on the FUT fixture (python -m src.app.fixture). The app serves this page at
+     /static/dev/replay_demo.html; ?team= picks another workspace team (its demos must hold the stems below). -->
+<link rel="stylesheet" href="/lib/theme.css">
+<link rel="stylesheet" href="/static/theme.css">
+<style>
+  :root { --ink: #f6f1ec; --ash: #a39c95; --line: rgba(246, 241, 236, 0.12); --flame: #ff9115; --pad: 24px; }
+  body { margin: 0; background: #000; color: var(--ink); font: 15px/1.5 "Archivo", system-ui, sans-serif; }
+  main { max-width: 1312px; margin: 0 auto; padding: 32px var(--pad) 64px; }
+  h1 { margin: 0 0 8px; font-size: clamp(32px, 5vw, 56px); font-weight: 800; font-stretch: 125%; text-transform: uppercase; letter-spacing: -0.035em; line-height: 0.9; }
+  p { color: var(--ash); max-width: 60ch; }
+  .acts { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0 32px; }
+  .acts button { font: inherit; font-size: 13px; font-weight: 500; color: var(--ink); background: transparent; border: 1px solid var(--line);
+    border-radius: 999px; padding: 10px 18px; cursor: pointer; }
+  .acts button:hover { border-color: rgba(246, 241, 236, 0.4); }
+  #inline { margin-top: 8px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Replay harness</h1>
+  <p>The shared replay on FUT's Ancient rounds: one round with a sign's highlights, the cause rounds of a history sign, every round of a play at once, or the replay inside a page.</p>
+  <div class="acts">
+    <button type="button" id="b-round">One round, a sign's highlights</button>
+    <button type="button" id="b-cause">A history sign's rounds</button>
+    <button type="button" id="b-overlay">Every round at once</button>
+    <button type="button" id="b-inline">Inside the page</button>
+    <button type="button" id="b-player">One player's rounds</button>
+  </div>
+  <div id="inline"></div>
+</main>
+<script type="module">
+  import replay from '../components/replay.js';
+  const team = new URLSearchParams(location.search).get('team') || 'fut';
+  const MOUZ1 = 'ewc-2026_fut-vs-mouz-m1-ancient', MOUZ2 = 'ewc-2026_fut-vs-mouz-m2-ancient', MAGIC = 'ewc-2026_fut-vs-magic-m1-ancient';
+  const SIGN = [
+    { demo: MOUZ1, round: 8, t0: 4.09, marks: [{ t: 18.36, label: 'opening kill' }], highlights: [
+      { k: 'nade', t: 4.09, label: 'smoke', by: ['dem0n'], nade: 'smoke', land: 5.922, signs: ['a T smoke lands in Mid'] },
+      { k: 'kill', t: 18.36, label: 'kill', by: ['Krabeni'], to: ['xelex'], signs: ['the opening kill is a CT'] }] },
+    { demo: MOUZ1, round: 5 }, { demo: MOUZ1, round: 6 }, { demo: MOUZ2, round: 9 }, { demo: MAGIC, round: 4 }];
+  const PLAY = [3, 4, 5, 6, 7, 8, 9, 10].map(n => ({ demo: n % 2 ? MOUZ1 : MOUZ2, round: n }));
+  window.HARNESS = {
+    round: () => replay.open({ team, mode: 'round', rounds: SIGN, sign: 'a T smoke lands in Mid', sentence: 'A T smoke lands in Mid before the opening kill.' }),
+    cause: () => replay.open({ team, mode: 'round', sign: 'they lost the round before', sentence: 'The round after a lost one: they saved and played an eco.',
+      rounds: [{ demo: MOUZ1, round: 8, causes: [{ key: `${MOUZ1}:7`, label: 'mouz m1 R7', summary: 'lost after their A plant' }] }] }),
+    overlay: () => replay.open({ team, mode: 'overlay', rounds: PLAY, title: 'Rounds 3 to 10 against MOUZ' }),
+    inline: () => { window.INLINE = window.INLINE || replay.mount(document.getElementById('inline'), {}); return window.INLINE.open({ team, mode: 'round', rounds: SIGN.slice(0, 3) }); },
+    // the inline map (chrome: 'map', the Ask chat's): the same rounds, the radar and one slim row
+    map: () => { window.INLINE = window.INLINE || replay.mount(document.getElementById('inline'), {}); return window.INLINE.open({ team, mode: 'round', chrome: 'map', paused: true, rounds: SIGN.slice(0, 3) }); },
+    // one player's rounds (the formations' player card): he in colour, his teammates grey; his Mid smoke ringed
+    player: mode => replay.open({ team, mode, title: "dem0n's rounds, his teammates dimmed", calm: true, focus: { players: ['76561198875633179'], dim: 'teammates' },
+      rounds: SIGN.map(r => ({ demo: r.demo, round: r.round, highlights: r.highlights ? [r.highlights[0]] : [] })) }),
+    // every round of the three matches at once (the load: batches, the checked ones first)
+    many: () => replay.open({ team, mode: 'overlay', title: 'Every round of three matches',
+      rounds: [[MOUZ1, 19], [MOUZ2, 18], [MAGIC, 22]].flatMap(([demo, n]) => Array.from({ length: n }, (_, i) => ({ demo, round: i + 1 }))) }),
+    // a view's own button in the bar (the `actions` option): it gets the moment on the radar
+    action: () => replay.open({ team, mode: 'round', rounds: SIGN.slice(0, 2), title: 'A view with a button of its own',
+      actions: [{ label: 'What is on the radar', title: 'The moment, as a view gets it', onClick: m => { window.ASKED = m; } }] }),
+    state: () => replay.state(),
+  };
+  document.getElementById('b-round').onclick = window.HARNESS.round;
+  document.getElementById('b-cause').onclick = window.HARNESS.cause;
+  document.getElementById('b-overlay').onclick = window.HARNESS.overlay;
+  document.getElementById('b-inline').onclick = window.HARNESS.inline;
+  document.getElementById('b-player').onclick = () => window.HARNESS.player('overlay');
+</script>
+</body>
+</html>

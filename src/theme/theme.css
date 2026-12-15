@@ -1,0 +1,84 @@
+/* Coravela theme: the tokens and shared parts of the coach viewer and the replay (src/theme/__init__.py inlines it).
+   The side colours (--t, --ct and their -rgb triples), --contested and --fire come from config, written just before
+   this file. Design v3 (designs/visual_language.md): the website's night page and warm white, amber for the selected
+   thing, the primary action (play) and the focus, never a side; the logo keeps its orange. The app's theme.css sets
+   the same tokens (and more) after this file. */
+:root {
+  --bg: #0a0c0f; --bg-deep: #070809; --surface: #16171b; --surface-2: #1c1d22; --surface-3: #25262c;
+  --line: rgba(255, 255, 255, 0.08); --line-soft: rgba(255, 255, 255, 0.06); --line-strong: rgba(255, 255, 255, 0.16);
+  --text: #f5efe8; --text-2: #b3ada6; --text-3: #8b857f;
+  --accent: #ffc107; --accent-rgb: 255, 193, 7; --accent-soft: rgba(255, 193, 7, 0.12); --accent-ink: #111; --brand: #ff9415;
+  --good: #3ddc84; --bad: #ff4444; --bomb: #ffa07a;   /* --bomb: the bomb carrier's disc, a lighter T */
+  --overlay: var(--surface-2); --blur: 0px; --shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  --fs-xs: 11px; --fs-sm: 12px; --fs-md: 13px; --fs-lg: 15px; --fs-xl: 20px;
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px;
+  --r-sm: 4px; --r: 8px; --r-lg: 14px;
+  --label-track: 0.12em;
+  color-scheme: dark;
+}
+
+/* the logo: orange mark, white wordmark (logo.svg, inline) */
+.brand-logo { display: inline-flex; align-items: center; color: var(--text); flex: none; }
+.brand-logo svg { height: 15px; width: auto; display: block; }
+
+/* small uppercase label: section heads, field names */
+.label { font-size: var(--fs-xs); font-weight: 700; letter-spacing: var(--label-track); text-transform: uppercase; color: var(--text-3); }
+
+/* buttons: quiet by default, amber only when chosen or primary */
+.btn { font: inherit; font-size: var(--fs-sm); font-weight: 500; color: var(--text-2); background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--r); padding: 4px 10px; cursor: pointer; line-height: 1.3; white-space: nowrap;
+  transition: color 0.12s, border-color 0.12s, background 0.12s; }
+.btn:hover { color: var(--text); border-color: var(--line-strong); background: var(--surface); }
+.btn.on, .btn[aria-pressed="true"], .btn[aria-expanded="true"] { color: var(--text); border-color: rgba(var(--accent-rgb), 0.5); background: var(--accent-soft); }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 700; }
+.btn-primary:hover { background: #ffcd38; border-color: #ffcd38; color: var(--accent-ink); }
+.btn-ghost { border-color: transparent; }
+.btn .key, .menu .key { font-family: var(--font-display); font-size: var(--fs-xs); color: var(--text-3); margin-left: 6px; }
+
+/* segmented control: one choice of a few (mode, side) */
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: var(--r-pill, 999px); padding: 3px; gap: 2px; background: rgba(255, 255, 255, 0.03); }
+.seg button { font: inherit; font-size: var(--fs-sm); font-weight: 500; color: var(--text-2); background: transparent; border: 0;
+  border-radius: var(--r-pill, 999px); padding: 4px 12px; cursor: pointer; white-space: nowrap; }
+.seg button:hover { color: var(--text); }
+.seg button.on { color: var(--text); background: var(--surface-3); box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.5); }
+
+/* a floating panel over the page: a flat raised surface with a strong hairline (menus, drawers, help) */
+.pop { background: var(--overlay); border: 1px solid var(--line-strong); border-radius: var(--r-lg); color: var(--text); box-shadow: var(--shadow); }
+.pop[hidden] { display: none; }
+.menu { display: flex; flex-direction: column; padding: var(--sp-1); min-width: 200px; }
+.menu button { font: inherit; font-size: var(--fs-md); text-align: left; color: var(--text); background: transparent; border: 0;
+  border-radius: var(--r-sm); padding: 6px 10px; cursor: pointer; display: flex; align-items: center; gap: var(--sp-2); }
+.menu button .key { margin-left: auto; padding-left: var(--sp-3); }
+.menu button:hover { background: var(--surface-3); }
+/* a switch in a menu: a box, filled amber when on */
+.menu button[role="menuitemcheckbox"]::before { content: ''; flex: none; width: 10px; height: 10px; border-radius: 2px; border: 1px solid var(--line-strong); }
+.menu button[role="menuitemcheckbox"].on::before { background: var(--accent); border-color: var(--accent); }
+.menu button[role="menuitemcheckbox"]:not(.on) { color: var(--text-2); }
+.menu hr { border: 0; border-top: 1px solid var(--line); margin: var(--sp-1) 0; }
+
+/* a collapsible section: <details class="sec"><summary>Title <span class="count">..</span></summary>...</details> */
+details.sec { border-top: 1px solid var(--line-soft); }
+details.sec:first-child { border-top: 0; }
+details.sec > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: var(--sp-2); padding: 10px var(--sp-3);
+  font-size: var(--fs-xs); font-weight: 600; letter-spacing: var(--label-track); text-transform: uppercase; color: var(--text-3); user-select: none; }
+details.sec > summary::-webkit-details-marker { display: none; }
+details.sec > summary::after { content: ''; margin-left: auto; width: 6px; height: 6px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg); transition: transform 0.15s; }
+details.sec[open] > summary::after { transform: rotate(45deg); }
+details.sec > summary:hover { color: var(--text-2); }
+details.sec > summary .count { font-family: var(--font-display); letter-spacing: 0; color: var(--text-3); font-weight: 500; }
+details.sec > .sec-body { padding: 0 var(--sp-3) var(--sp-3); }
+
+kbd { display: inline-block; min-width: 20px; text-align: center; font-family: var(--font-display); font-size: var(--fs-xs); color: var(--text);
+  background: var(--surface-3); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: var(--r-sm); padding: 0 5px; }
+
+.side-T { color: var(--t); } .side-CT { color: var(--ct); }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+::selection { background: rgba(255, 193, 7, 0.3); }
+* { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+::-webkit-scrollbar { width: 8px; height: 8px; } ::-webkit-scrollbar-thumb { background: var(--line-strong); }
+::-webkit-scrollbar-track { background: transparent; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

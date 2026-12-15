@@ -1,0 +1,13 @@
+[Unit]
+Description=Coravela (read only)
+After=network-online.target
+
+[Service]
+User=coravela
+WorkingDirectory=/srv/coravela/app
+EnvironmentFile=/etc/coravela.env
+ExecStart=/srv/coravela/app/.venv/bin/python -m src.app --serve /srv/coravela/bundle --port 8790 --share https://app.coravela.com
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

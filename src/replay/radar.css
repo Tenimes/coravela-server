@@ -1,0 +1,84 @@
+/* Team lists, scorebug and kill feed (src/replay/radar.js); inlined into the replay page by builder.py. The side colours
+   are the theme's (src/theme: --t, --ct and their -rgb triples). */
+/* Team HUD in the radar's bottom corners */
+.hud { position: absolute; bottom: 8px; z-index: 15; display: flex; flex-direction: column; gap: 3px; width: 204px; line-height: 1.2; pointer-events: none; text-transform: none; }
+.hud[hidden], .kill-feed[hidden] { display: none; }
+#hudCT { left: 8px; }
+#hudT { right: 8px; align-items: flex-end; }
+.radar-square.hud-out #hudCT { left: -220px; }   /* room beside the radar: the team lists leave the map */
+.radar-square.hud-out #hudT { right: -220px; }
+.hr { pointer-events: auto; cursor: pointer; width: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px; padding: 4px 8px; background: rgba(11, 13, 16, 0.72); border-radius: 4px; border-left: 3px solid var(--ct); }
+#hudT .hr { border-left: none; border-right: 3px solid var(--t); }
+.hr-l1, .hr-l2 { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.hr-l2 { height: 14px; gap: 4px; }
+#hudT .hr-l1, #hudT .hr-l2, #hudT .hr-l2 > span { flex-direction: row-reverse; }   /* T mirrored, like a broadcast */
+#hudT .hr-name { text-align: right; }
+.hr-l2 > span { display: flex; align-items: center; gap: 3px; }
+.hr-l2 .hr-gap { flex: 1; }
+.it { height: 12px; width: auto; opacity: 0.45; }   /* carried; the item in hand is .held */
+.it.held { opacity: 1; }
+.hr-nades { gap: 2px !important; }
+.hr-nades .it { height: 9px; }
+em.it { font-style: normal; font-size: 9px; font-family: var(--font-mono); color: var(--text-main); }
+.hr-arm { flex: none; width: 32px; display: flex; align-items: center; gap: 2px; font-family: var(--font-mono); font-size: 9px; color: var(--text-dim); }
+#hudT .hr-arm { flex-direction: row-reverse; }
+.hr-arm .it { height: 11px; }
+.hr-kit { flex: none; min-width: 14px; justify-content: flex-end; }   /* row-reverse on T: the outer edge too */
+.hr-arm .it, .hr-kit .it { opacity: 0.85; }
+.hr-kit .it.c4 { opacity: 1; filter: drop-shadow(0 0 2px var(--t)); }
+.hr-cash { font-family: var(--font-mono); font-size: 11px; color: #7fd18b; }
+.hr.dead .hr-cash { color: var(--text-main); }
+/* Broadcast scorebug, centred above the radar (the page leaves it a band): CT left, T right, like the team lists */
+.scorebug { position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); z-index: 16; display: flex; align-items: stretch; line-height: 1.15; pointer-events: none; background: rgba(11, 13, 16, 0.88); border-radius: 4px; overflow: hidden; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); white-space: nowrap; }
+.scorebug[hidden] { display: none; }
+.sb-team { display: flex; align-items: center; padding: 0 10px; font-size: 12px; font-weight: 700; max-width: 130px; overflow: hidden; text-overflow: ellipsis; }
+.sb-team.ct { color: var(--ct); } .sb-team.t { color: var(--t); }
+.sb-score { display: flex; align-items: center; justify-content: center; min-width: 32px; padding: 3px 6px; font-family: var(--font-mono); font-size: 20px; color: #fff; }
+.sb-score.ct { background: rgba(var(--ct-rgb), 0.22); box-shadow: inset 0 -2px 0 var(--ct); }
+.sb-score.t { background: rgba(var(--t-rgb), 0.22); box-shadow: inset 0 -2px 0 var(--t); }
+.sb-score.ct.won { background: rgba(var(--ct-rgb), 0.6); } .sb-score.t.won { background: rgba(var(--t-rgb), 0.6); }
+.sb-mid { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 66px; padding: 2px 10px; }
+.sb-clock { display: flex; align-items: center; gap: 4px; font-family: var(--font-mono); font-size: 16px; color: #fff; }
+.sb-clock.bomb { color: #ff5252; }
+.sb-clock img { height: 13px; width: auto; }
+.sb-round { font-size: 9px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-dim); }
+.kill-icon { height: 14px; width: auto; margin: 0 4px; vertical-align: middle; }
+.hr-name { flex: 1; font-size: 12px; font-weight: 600; color: var(--text-main); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hr-hp { font-family: var(--font-mono); font-size: 12px; color: var(--text-main); min-width: 22px; text-align: right; }
+#hudT .hr-hp { text-align: left; }
+.hr-bar { display: block; height: 2px; background: rgba(255,255,255,0.15); }
+.hr-bar u { display: block; height: 100%; background: #e8eaed; text-decoration: none; }
+.hr.low .hr-bar u { background: #f87171; }
+.hr:hover { background: rgba(40, 40, 40, 0.85); }
+.hr.selected { outline: 1px solid var(--accent-color); }
+.hr.dead { opacity: 0.35; }
+.hr.dead .hr-name { text-decoration: line-through; }
+.hr.firing .it.held { filter: drop-shadow(0 0 2px rgba(255, 210, 120, 0.95)); }   /* shooting: the gun lights up, the row stays calm */
+.kill-feed { position: absolute; top: 8px; right: 8px; z-index: 20; pointer-events: none; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+.radar-square.feed-out .kill-feed { top: 0; right: auto; left: calc(100% + 8px); align-items: flex-start; }   /* room beside the radar */
+.kill-entry {
+  display: flex; align-items: center; gap: 0;
+  font-family: var(--font-main); font-size: 12px; font-weight: 600;
+  padding: 4px 10px; border-radius: 2px;
+  opacity: 0; transform: translateX(40px);
+  animation: killSlideIn 0.25s ease-out forwards;
+  white-space: nowrap; line-height: 1;
+}
+.kill-entry.no-anim { opacity: 1; transform: translateX(0); animation: none; }
+.kill-entry.fade-out { animation: killFadeOut 0.5s ease-in forwards; }
+@keyframes killSlideIn { to { opacity: 1; transform: translateX(0); } }
+@keyframes killFadeOut { from { opacity: 1; transform: translateX(0); } to { opacity: 0; transform: translateX(20px); } }
+
+.kill-entry.ct-kill { background: linear-gradient(90deg, rgba(var(--ct-rgb),0.0) 0%, rgba(var(--ct-rgb),0.25) 100%); border-right: 2px solid var(--ct); }
+.kill-entry.t-kill { background: linear-gradient(90deg, rgba(var(--t-rgb),0.0) 0%, rgba(var(--t-rgb),0.25) 100%); border-right: 2px solid var(--t); }
+.kill-attacker { margin-right: 6px; }
+.kill-attacker.ct { color: var(--ct); }
+.kill-attacker.t { color: var(--t); }
+.kill-weapon { display: flex; align-items: center; gap: 3px; margin-right: 6px; color: rgba(255,255,255,0.7); font-size: 10px; font-weight: 400; }
+.kill-weapon svg, .kill-weapon img { width: 14px; height: 14px; vertical-align: middle; }
+.kill-hs { color: #ff4444; font-size: 9px; margin-right: 2px; }
+.kill-flags { display: flex; gap: 2px; margin-right: 4px; }
+.kill-flag { font-size: 8px; color: rgba(255,255,255,0.5); background: rgba(255,255,255,0.08); padding: 1px 3px; border-radius: 1px; }
+.kill-victim { }
+.kill-victim.ct { color: var(--ct); }
+.kill-victim.t { color: var(--t); }

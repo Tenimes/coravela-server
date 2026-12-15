@@ -1,0 +1,722 @@
+/* The app's replay (replay.js, replay_hud.js): the pages' reviewer and its controls (review.css, overlay.css, radar.css,
+   loaded first from /api/rounds/lib/renderer.css) laid out calm in the app's look: black, one accent (the flame) for
+   what is on and what plays, Archivo at its widest for names, the radar first. Tokens are the app theme's
+   (src/app/static/theme.css), with its values as fallbacks so the component also stands alone (the dev harness); the
+   side colours are the renderer's (--t, --ct and their -rgb triples, from config). */
+.rp {
+  --rp-ink: var(--ink, #f6f1ec); --rp-ash: var(--ash, #a39c95); --rp-dim: var(--dim, #645d57);
+  --rp-line: var(--line, rgba(246, 241, 236, 0.12)); --rp-soft: rgba(246, 241, 236, 0.06);
+  --rp-flame: var(--flame, #ff9115); --rp-ember: var(--ember, #ff4a14); --rp-r: var(--r, 3px);
+  --rp-panel-bg: var(--black, #0c0c0b);
+  --rp-won: var(--won, #3ecf74); --rp-won-soft: var(--won-soft, rgba(62, 207, 116, 0.14));
+  --rp-lost: var(--lost, #ef4d4d); --rp-lost-soft: var(--lost-soft, rgba(239, 77, 77, 0.14));
+  /* the reused players' tokens, set to the app's */
+  --accent: var(--rp-flame); --accent-soft: var(--flame-soft, rgba(255, 145, 21, 0.12)); --accent-ink: #000;
+  --text: var(--rp-ink); --text-2: rgba(246, 241, 236, 0.7); --text-3: rgba(246, 241, 236, 0.45);
+  --font-display: "Archivo", system-ui, sans-serif; --font: "Archivo", system-ui, sans-serif;
+  --fs-xs: 12px; --fs-sm: 12.5px; --fs-md: 14px; --fs-lg: 16px;
+  position: relative; isolation: isolate; container-type: inline-size; outline: none;
+  color: var(--rp-ink); font-family: var(--font); font-size: 14px; line-height: 1.45;
+}
+.rp[hidden] { display: none; }
+.rp-sheet { position: fixed; inset: 0; z-index: 70; overflow-y: auto; overflow-x: clip; background: var(--black, #000); display: flex; flex-direction: column; }
+body.rp-open { overflow: hidden; }
+.rp-inline { border: 1px solid var(--rp-line); border-radius: var(--rp-r); overflow: clip; background: var(--black, #000); }
+.rp-inline:focus-visible { outline: 2px solid var(--rp-flame); outline-offset: 2px; }
+/* full screen (replay.js fullScreen): the replay alone on the screen, scrolling if it must */
+.rp:fullscreen { overflow-y: auto; border: 0; border-radius: 0; background: var(--black, #000); }
+.rp::backdrop { background: var(--black, #000); }
+.rp .clk, .rp-mts b, .rp-cash, .rp-kda, .rp-hpn { font-variant-numeric: tabular-nums; }
+.rp .rp-h, .rp h3.rp-h { margin: 0 0 8px; font-size: var(--fs-cap, 12px); font-weight: 400; font-stretch: 100%; line-height: 1.3; letter-spacing: 0;
+  color: var(--rp-ash); }   /* over a view's own h3 rules */
+
+/* ── the frame (not the chat's map; replay.js: no bar on top): the sidebar left, the radar and the panels beside it,
+   the bottom the replay's whole width under both; under a mid width (data-stack) the sidebar over the radar ── */
+.rp { --rp-side-w: 272px; --rp-fold-w: 44px; --rp-ctlw: 272px; --rp-ctrw: 300px; }
+.rp:not([data-chrome="map"]):not([hidden]) { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-areas: "side body" "foot foot"; }
+/* the names beside the players smaller than the theme's minimum: the radar is large here (review.js --radar-tags) */
+.rp:not([data-chrome="map"]) { --radar-tags: 0.8; }
+.rp[data-stack]:not([hidden]) { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; grid-template-areas: "side" "body" "foot"; }
+.rp:not([data-chrome="map"]) > .rp-bar, .rp[data-chrome="map"] > .rp-side, .rp[data-chrome="map"] > .rp-foot { display: none; }
+.rp-body { grid-area: body; position: relative; min-width: 0; display: flex; flex-direction: column; }
+.rp-sheet .rp-body { flex: 1 0 auto; }
+.rp-wait { margin: 0; color: var(--rp-ash); font-size: 13px; }
+.rp-wait:empty { display: none; }
+
+/* ── the sidebar: what is on the radar, the round picker, a list's rounds, a view's own blocks, the buttons; Close at
+   its foot; its content scrolls on its own, the radar's height sets its height ── */
+.rp-side { grid-area: side; position: relative; z-index: 21; width: var(--rp-side-w); border-right: 1px solid var(--rp-line); background: var(--rp-panel-bg); }
+.rp-side-box { position: absolute; inset: 0; display: flex; flex-direction: column; }
+.rp-side-top { flex: none; display: flex; align-items: stretch; min-height: 48px; border-bottom: 1px solid var(--rp-line); }
+.rp-side-top > .rp-slot { flex: none; display: flex; align-items: stretch; }
+.rp-side-top > .rp-what { flex: 1; justify-content: center; padding: 7px 12px 7px 14px; }
+.rp-side-t { flex: none; width: 44px; display: grid; place-items: center; padding: 0; border: 0; border-left: 1px solid var(--rp-line); border-radius: 0;
+  background: transparent; color: var(--rp-ash); cursor: pointer; }
+.rp-side-t svg { width: 16px; height: 16px; }
+.rp-side-t:hover { color: var(--rp-ink); background: rgba(246, 241, 236, 0.06); }
+/* one rhythm: every section the same inset, a heading in the theme's eyebrow, a hairline between sections */
+.rp-side-in { flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; display: flex; flex-direction: column; }
+.rp-side-in > .rp-slot { display: flex; flex-direction: column; }
+.rp-slot:empty, .rp-sec[hidden] { display: none; }
+.rp-sec { display: flex; flex-direction: column; gap: 8px; }
+.rp-side-in .rp-sec { padding: 14px; border-bottom: 1px solid var(--rp-line); }
+.rp .rp-sec > .rp-h, .rp .rp-side h3.rp-h { margin: 0; font-size: var(--fs-eyebrow, 11px); font-weight: 600; letter-spacing: var(--track-eyebrow, 0.14em);
+  text-transform: uppercase; color: var(--rp-dim); }
+.rp-what { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.rp-title { margin: 0; font-size: 15px; font-weight: 600; font-stretch: 112%; letter-spacing: 0; line-height: 1.2; overflow-wrap: anywhere; }
+.rp-title:empty { display: none; }
+.rp-sub { font-size: 12px; line-height: 1.4; color: var(--rp-ash); }
+.rp-sub:empty { display: none; }
+/* folded: a thin strip with the button that opens it again */
+.rp[data-folded] .rp-side { width: var(--rp-fold-w); }
+.rp[data-folded] .rp-side-in, .rp[data-folded] .rp-side-top > :not(.rp-side-t) { display: none; }
+.rp[data-folded] .rp-side-t { width: 100%; border-left: 0; }
+.rp[data-folded] .rp-side-t svg { transform: rotate(180deg); }
+/* stacked over the radar: in the page's flow; folded, one thin row */
+.rp[data-stack] .rp-side { width: auto; border-right: 0; border-bottom: 1px solid var(--rp-line); }
+.rp[data-stack] .rp-side-box { position: static; }
+.rp[data-stack] .rp-side-in { overflow: visible; }
+.rp[data-stack] .rp-side-t svg { transform: rotate(90deg); }
+.rp[data-stack][data-folded] .rp-side-box { flex-direction: row; }
+.rp[data-stack][data-folded] .rp-side-top { flex: 1; border-bottom: 0; }
+.rp[data-stack][data-folded] .rp-side-t svg { transform: rotate(-90deg); }
+
+/* the buttons */
+.rp-tb, .rp-close, .rp-act { display: inline-flex; align-items: center; gap: 7px; font: inherit; font-size: 13px; font-weight: 400; color: var(--rp-ink);
+  background: transparent; border: 1px solid var(--line-strong); border-radius: var(--rp-r); padding: 6px 14px; cursor: pointer; white-space: nowrap; }
+.rp-tb:hover, .rp-close:hover, .rp-act:hover { border-color: var(--rp-ink); }
+.rp-tb svg { width: 15px; height: 15px; }
+.rp-tb[aria-expanded="true"] { border-color: var(--rp-ink); font-weight: 600; }
+.rp-ask[hidden] { display: none; }
+/* ── the tools in the replay's top right corner (replay.js place()): the actions ("Ask"), a view's own (the Replay
+   tab's Rounds) and Close flush in the corner; one joined row over the right-hand panel, its buttons sharing the
+   column's width; short words, the full ones in each tooltip. Narrow (the panels in the drawer): a row over the
+   radar. Before a round is laid out it floats in the corner ── */
+.rp-tools { display: flex; align-items: stretch; min-height: 34px; background: var(--rp-panel-bg); }
+.rp-tools:not(:has(button)) { display: none; }
+.rp > .rp-tools { position: absolute; top: 0; right: 0; z-index: 30; border-left: 1px solid var(--rp-line); border-bottom: 1px solid var(--rp-line); }
+.rp-col > .rp-tools, .rp-body > .rp-tools { flex: none; border-bottom: 1px solid var(--rp-line); }
+.rp-tools > .rp-actions, .rp-tools > .rp-slot { flex: 1 1 auto; display: flex; align-items: stretch; min-width: 0; }
+.rp-tools > :is(.rp-actions, .rp-slot):empty, .rp-actions[hidden] { display: none; }
+.rp-tools > * + *, .rp-tools .rp-actions > * + *, .rp-tools .rp-slot > * + * { border-left: 1px solid var(--rp-line); }
+.rp-tools .rp-tool { flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; padding: 0 12px; font: inherit;
+  font-size: var(--fs-ui, 13px); color: var(--rp-ink); background: transparent; border: 0; border-radius: 0; cursor: pointer; white-space: nowrap; }
+.rp-tools .rp-tool:hover, .rp .rp-tool[aria-expanded="true"] { background: var(--surface, #151514); }
+.rp-tools .rp-tool:focus-visible { outline: 2px solid var(--rp-flame); outline-offset: -2px; }
+.rp-tools .rp-tool[data-short] { font-size: 0; }          /* the short words (the full ones are the tooltip and the button's name) */
+.rp-tools .rp-tool[data-short]::after { content: attr(data-short); font-size: var(--fs-ui, 13px); }
+.rp .rp-tools .rp-close { flex: none; width: 40px; padding: 0; color: var(--rp-ash); }
+.rp .rp-tools .rp-close:hover { background: var(--rp-ember); color: var(--black, #0c0c0b); }
+.rp-close svg { width: 14px; height: 14px; }
+.rp-ask svg { flex: none; width: 14px; height: 14px; }
+/* Ask in the corner: a framed button with its icon, beside Close, so the row does not read as the roster's heading */
+.rp .rp-tools .rp-actions { justify-content: flex-end; }
+.rp .rp-tools .rp-ask { flex: none; margin: 4px 6px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: var(--rp-r); }
+.rp .rp-tools .rp-ask:hover { border-color: var(--rp-ink); background: var(--surface, #151514); }
+/* a made-up round (the Ask chat's board) has no round clock to show, no score and nothing to ask about */
+.rp[data-invented] .rp-ask, .rp[data-invented] .rp-dock .clk, .rp[data-invented] .tl-axis .tl-track span, .rp[data-invented] .scorebug { display: none; }
+/* nor a score, money or health of its own: only a health a replay moment gave (hpk) is shown */
+.rp[data-invented] .rp-kda, .rp[data-invented] .rp-cash, .rp[data-invented] .rp-pl:not(.hpk) .rp-hp,
+.rp[data-invented] .rp-pl:not(.hpk) .rp-hpn { display: none; }
+.rp-drawer-b { display: none; }
+.rp .rp-fs[hidden] { display: none; }
+.rp-modes { display: flex; gap: 4px; padding: 3px; border: 1px solid var(--line-strong); border-radius: var(--rp-r); }
+.rp-modes[hidden] { display: none; }
+.rp-modes button { flex: 1; font: inherit; font-size: 12.5px; color: var(--rp-ash); background: transparent; border: 0; border-radius: var(--rp-r); padding: 6px 10px; cursor: pointer; }
+.rp-modes button[aria-pressed="true"] { background: var(--black, #0c0c0b); color: var(--rp-ink); font-weight: 600; }
+.rp .chk { display: inline-flex; align-items: center; gap: 7px; color: var(--rp-ink); cursor: pointer; font-size: 13px; white-space: nowrap; }
+.rp .chk input { accent-color: var(--rp-flame); margin: 0; }
+/* the keys (? at the transport's right end): over the transport, the keys and what the timeline's marks mean */
+.rp-keys-w { position: relative; display: flex; }
+.rp .rp-keys-b { font-size: 16px; font-weight: 700; }
+.rp .rp-keys-b[aria-expanded="true"] { color: var(--rp-ink); background: rgba(246, 241, 236, 0.08); }
+.rp-keys { position: absolute; right: 0; bottom: calc(100% + 10px); z-index: 40; width: 340px; max-height: min(70vh, 560px); overflow-y: auto;
+  display: flex; flex-direction: column; gap: 4px; padding: 14px; border: 1px solid var(--line-strong); border-radius: var(--rp-r); background: var(--surface, #151514); }
+.rp-keys[hidden] { display: none; }
+.rp .rp-keys h3.rp-h + * { margin-top: 0; }
+.rp .rp-keys dl + h3.rp-h { margin-top: 12px; }
+.rp-keys dl { margin: 10px 0 0; display: grid; gap: 5px; }
+.rp-keys div { display: grid; grid-template-columns: 96px 1fr; gap: 10px; align-items: center; font-size: 12.5px; }
+.rp-keys dd { margin: 0; color: var(--rp-ash); }
+.rp-keys kbd { font-family: inherit; font-size: 11.5px; color: var(--rp-ink); background: transparent; border: 1px solid var(--line-strong);
+  border-radius: var(--rp-r); padding: 1px 6px; white-space: nowrap; }
+.rp-legend { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 5px 12px; font-size: 12px; color: var(--rp-ash); }
+.rp-legend li { display: flex; align-items: center; gap: 8px; }
+.rp-legend .tl-ev { position: relative; top: auto; transform: none; flex: none; cursor: default; }
+.rp-legend .tl-ev.k-kill { transform: rotate(45deg); }
+
+/* ── the dropdowns in the sidebar (replay_pick.js: the match and the round filter in the Replay
+   tab): the item on screen, its list over the page under it (the top layer: opening one moves nothing); each item's
+   result on its left edge, won green, lost red ── */
+.rp-dd { display: flex; flex-direction: column; min-width: 0; }
+.rp-dd-cur, .rp-dd-opt { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: baseline; width: 100%;
+  text-align: left; font: inherit; font-size: 13px; color: var(--rp-ink); background-color: transparent; border: 0; border-radius: 0; cursor: pointer;
+  box-shadow: inset 3px 0 0 var(--line-strong); }
+.rp-dd-cur { padding: 8px 34px 8px 14px; border: 1px solid var(--line-strong); border-radius: var(--rp-r); }
+.rp-dd-cur::after { content: ""; position: absolute; right: 14px; top: 16px; width: 6px; height: 6px; border-right: 1.6px solid var(--rp-ash);
+  border-bottom: 1.6px solid var(--rp-ash); transform: rotate(45deg); }
+.rp-dd-cur[aria-expanded="true"]::after { top: 19px; transform: rotate(-135deg); }
+.rp-dd-cur[aria-expanded="true"], .rp-dd-cur:hover:not(:disabled) { background-color: var(--surface, #151514); }
+.rp-dd-cur:disabled { cursor: default; color: var(--rp-ash); }
+.rp-dd-cur:disabled::after { display: none; }
+.rp-dd b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rp-dd-score { font-weight: 700; font-variant-numeric: tabular-nums; }
+.rp-dd small { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; min-width: 0; font-size: 12px; line-height: 1.4; color: var(--rp-ash); }
+.rp-dd small .won { color: var(--rp-won); } .rp-dd small .lost { color: var(--rp-lost); }
+.rp-dd small .sym { --sym-h: 12px; }
+.rp-dot { width: 3px; height: 3px; border-radius: 50%; background: var(--rp-dim); }
+.rp-dd-buy { margin-left: auto; display: inline-flex; }
+.rp-dd-list { position: fixed; inset: auto; z-index: 90; margin: 0; padding: 0; display: flex; flex-direction: column; box-sizing: border-box;
+  width: max-content; max-width: min(420px, calc(100vw - 16px)); max-height: min(60vh, 480px, var(--rp-room, 100vh)); overflow-y: auto; scrollbar-width: thin;
+  color: var(--rp-ink); background: var(--surface, #151514); border: 1px solid var(--line-strong); border-radius: var(--rp-r); box-shadow: var(--shadow-float, 0 24px 60px rgba(0, 0, 0, 0.55)); }
+.rp-dd-list[hidden], .rp-dd-list[popover]:not(:popover-open) { display: none; }
+.rp-dd-list .rp-dd-opt:hover, .rp-dd-list .rp-dd-opt[aria-selected="true"] { background-color: var(--surface-2, #1c1d22); }
+/* the compact ones (the round filter: one line each, the label beside them), several values ticked in a multi list */
+.rp-dd-sm .rp-dd-cur { display: flex; align-items: center; min-height: 30px; padding: 4px 28px 4px 10px; font-size: 12.5px; box-shadow: none; }
+.rp-dd-sm .rp-dd-cur::after { right: 11px; top: 10px; }
+.rp-dd-sm .rp-dd-cur[aria-expanded="true"]::after { top: 13px; }
+.rp-dd-sm .rp-dd-cur b { font-weight: 400; }
+.rp-dd-sm .rp-dd-cur.is-set { border-color: var(--rp-flame); }
+.rp-dd-sm .rp-dd-cur.is-set b { font-weight: 600; }
+.rp-dd-sm .rp-dd-opt { display: flex; align-items: center; gap: 9px; padding: 7px 12px; font-size: 12.5px; box-shadow: none; }
+.rp-dd-sm .rp-dd-opt b { font-weight: 400; }
+.rp-dd-sm .rp-dd-opt[aria-selected="true"] b { font-weight: 600; }
+.rp-dd-box { flex: none; width: 13px; height: 13px; border: 1.5px solid var(--rp-ash); border-radius: 2px; }
+.rp-dd-opt[aria-selected="true"] .rp-dd-box { border-color: var(--rp-flame); background: var(--rp-flame)
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2l2.3 2.3 4.7-5' fill='none' stroke='%23000' stroke-width='1.8'/%3E%3C/svg%3E") center / 11px no-repeat; }
+.rp-dd-opt { padding: 7px 12px 7px 14px; border-top: 1px solid var(--rp-line); }
+.rp-dd-opt:first-child { border-top: 0; }
+.rp-dd-opt:hover, .rp-dd-opt[aria-selected="true"] { background-color: var(--surface, #151514); }
+.rp-dd-opt[aria-selected="true"] b { color: var(--rp-flame); }
+.rp-dd-opt.in b::after { content: ""; display: inline-block; width: 6px; height: 6px; margin-left: 7px; border-radius: 50%; background: var(--rp-flame); vertical-align: 2px; }
+:is(.rp-dd-cur, .rp-dd-opt).won { box-shadow: inset 3px 0 0 var(--rp-won); background-image: linear-gradient(90deg, var(--rp-won-soft), transparent 70%); }
+:is(.rp-dd-cur, .rp-dd-opt).lost { box-shadow: inset 3px 0 0 var(--rp-lost); background-image: linear-gradient(90deg, var(--rp-lost-soft), transparent 70%); }
+:is(.rp-dd-cur, .rp-dd-opt).won .rp-dd-score { color: var(--rp-won); }
+:is(.rp-dd-cur, .rp-dd-opt).lost .rp-dd-score { color: var(--rp-lost); }
+.rp-dd-cur:focus-visible, .rp-dd-opt:focus-visible, .rp-side-t:focus-visible { outline: 2px solid var(--rp-flame); outline-offset: -2px; }
+/* the sidebar's rounds (replay.js: the round picker, a list's rounds; makePick inline): the list always open in the
+   flow, flush to the sidebar's edges, filling the height the other blocks leave (each such section grows; under its
+   floor the sidebar scrolls), its own scroll; nothing under it but the section's own choices */
+.rp-side-in > :is(.rp-rpick-w, .rp-listw) { flex: 1 1 auto; min-height: 180px; padding-bottom: 0; }
+.rp-listw > .rp-many { padding-bottom: 14px; }
+.rp-dd-inline { flex: 1 1 auto; min-height: 0; margin: 0 -14px; }
+.rp-dd-inline > .rp-dd-list { position: relative; inset: auto; z-index: auto; flex: 1 1 0; min-height: 0; width: auto; max-width: none; max-height: none;
+  background: transparent; border: 0; border-top: 1px solid var(--rp-line); border-radius: 0; box-shadow: none; }
+.rp-dd-inline > .rp-dd-cur { display: block; margin: 0; padding: 0 14px 8px; border: 0; border-radius: 0; box-shadow: none; cursor: default; font-size: 12px; color: var(--rp-ash); }
+.rp-dd-inline > .rp-dd-cur::after { display: none; }
+.rp-dd-inline > .rp-dd-cur[hidden] { display: none; }
+.rp-dd-inline > .rp-dd-cur b { font-weight: 400; }
+.rp-dd-none { margin: 0; padding: 10px 14px; font-size: 12.5px; color: var(--rp-ash); }
+/* stacked over the radar (a narrow window) the sidebar does not scroll: the list keeps a share of the window */
+.rp[data-stack] .rp-dd-inline > .rp-dd-list { flex: none; max-height: 40vh; }
+
+/* ── round mode: the grid (replay.js layout() sets data-lay, --rp-size the radar's width, --rp-high its height (half of
+   it for a two-floor map's two radars), --rp-panel a panel's width). No gaps: the panels flush with the replay's
+   edges and the radar's column, every column the row's full height; the radar's column (the stage) takes the width
+   left and holds the radar in its middle ── */
+.rp .rv { --rp-size: 560px; --rp-panel: 260px; flex: 1 1 auto; min-height: 0; display: grid; gap: 0; align-items: stretch; }
+.rp .rv[hidden] { display: none; }
+.rp .rv[data-lay="wide"] { grid-template-columns: var(--rp-panel) minmax(0, 1fr) var(--rp-panel); grid-template-areas: "L map R"; }
+.rp .rv[data-lay="mid"] { grid-template-columns: minmax(0, 1fr) var(--rp-panel); grid-template-areas: "map R"; }
+.rp .rv[data-lay="narrow"] { grid-template-columns: minmax(0, 1fr); grid-template-areas: "map"; }
+/* the inline map's transport stays under its radar */
+.rp[data-chrome="map"] .rv[data-lay="narrow"] { grid-template-areas: "map" "dock"; }
+.rp[data-chrome="map"] .rv[data-lay="narrow"] .rp-dock { justify-self: stretch; }
+.rp-stage { grid-area: map; position: relative; min-width: 0; display: flex; align-items: center; justify-content: center; }
+.rp-dock { grid-area: dock; }
+.rp-colL { grid-area: L; border-right: 1px solid var(--rp-line); } .rp-colR { grid-area: R; border-left: 1px solid var(--rp-line); }
+/* the columns never set the row's height (contain: size): the radar does, or the replay's own height; they fill it */
+.rp-col { display: flex; flex-direction: column; min-width: 0; min-height: 0; contain: size; background: var(--rp-panel-bg); }
+.rp-col:empty { display: none; }
+.rp .rv-map { flex: none; margin: 0; width: var(--rp-size); }
+.rp .rv-map canvas { border-radius: var(--rp-r); box-shadow: 0 0 0 1px var(--rp-line); }
+.rp .rv-map .scorebug { bottom: auto; top: 12px; }      /* over the radar's top edge: nothing sits above the stage here */
+.rp .rv-map .kill-feed { top: 12px; right: 12px; }
+.rp .rv-map { container: rpstage / inline-size; }
+/* a radar too narrow for the scorebug and the kill feed side by side: the feed goes to the bottom corner */
+@container rpstage (max-width: 620px) { .rp .rv-map .kill-feed { top: auto; bottom: 10px; right: 10px; } }
+.rp .rv-head, .rp .rv-tabs, .rp .rv-teams, .rp .rv > .ov-ctl, .rp .rv > .ov-opts { display: none !important; }
+
+/* the sign over the radar's top-left corner: a chip; open, its words, highlights and earlier rounds */
+.rp-sign { position: absolute; left: 12px; top: 12px; z-index: 18; max-width: min(380px, calc(100% - 24px)); }
+.rp-sign[hidden] { display: none; }
+.rp .rp-sign .rp-sign-b { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; font: inherit; font-size: 12.5px; line-height: 1.3; color: var(--rp-ink);
+  background: var(--surface, #151514); border: 1px solid var(--line-strong); border-radius: var(--rp-r); padding: 5px 12px; cursor: pointer; }
+.rp-sign-b b { font-size: var(--fs-cap, 12px); font-weight: 400; color: var(--rp-ash); }
+.rp-sign-b span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rp-sign-b::after { content: "+"; color: var(--rp-ash); } .rp-sign-b[aria-expanded="true"]::after { content: "-"; }
+.rp-sign-p { margin-top: 6px; max-height: calc(var(--rp-high, var(--rp-size)) * 0.6); overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 12px 14px;
+  border: 1px solid var(--line-strong); border-radius: var(--rp-r); background: var(--surface, #151514);
+  font-size: 13px; }
+.rp-sign-p[hidden] { display: none; }
+.rp .rv-sign { margin: 0; font-size: 13px; color: var(--rp-ink); }
+.rp .rv-sign:empty { display: none; }
+.rp .rv-legend { margin: 0; color: var(--rp-dim); font-size: 11.5px; }
+.rp .rh, .rp .rv-cause { border-left-color: var(--rp-flame); }
+.rp .lr { font: inherit; font-size: 12.5px; color: var(--rp-ink); background: transparent; border: 1px solid var(--line-strong); border-radius: var(--rp-r);
+  padding: 5px 12px; cursor: pointer; white-space: nowrap; }
+.rp .lr:hover:not(:disabled) { border-color: var(--rp-ink); }
+.rp .chip { border: 1px solid var(--rp-line); border-radius: var(--rp-r); padding: 0 6px; }
+
+/* ── the team panels: slim, a compact row per player; the side's colour only in the pill and the health bar ── */
+.rp-team { border: 1px solid var(--rp-line); border-radius: var(--rp-r); background: var(--rp-panel-bg); overflow: hidden; }
+.rp-team.s-CT { --side: var(--ct); --rgb: var(--ct-rgb); } .rp-team.s-T { --side: var(--t); --rgb: var(--t-rgb); }
+.rp-th { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-bottom: 1px solid var(--rp-line); }
+.rp-sd { flex: none; font-size: var(--fs-cap, 12px); font-weight: 700; color: var(--black, #0c0c0b); background: var(--side); border-radius: var(--rp-r); padding: 0 6px; }
+.rp-tn { flex: 1; min-width: 0; font-size: 13px; font-weight: 600; font-stretch: 112%; letter-spacing: 0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rp-alive { font-size: 11.5px; color: var(--rp-dim); white-space: nowrap; }
+.rp-pls { list-style: none; margin: 0; padding: 0; }
+.rp-pls li + li { border-top: 1px solid var(--rp-soft); }
+/* in a column: flush (the column draws the edge), as high as the column leaves it, the rows sharing that height (at most
+   92 px each), scrolling only when the five do not fit */
+.rp-col > .rp-team { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; border: 0; border-radius: 0; background: transparent; overflow-y: auto; scrollbar-width: thin; }
+.rp-col > .rp-team + .rp-team { border-top: 1px solid var(--rp-line); }
+.rp-col > .rp-team > .rp-th { flex: none; }
+.rp-col > .rp-team .rp-pls { flex: 1 0 auto; display: flex; flex-direction: column; }
+.rp-col > .rp-team .rp-pls li { flex: 1 0 auto; max-height: 92px; display: flex; border-bottom: 1px solid var(--rp-soft); }
+.rp-col > .rp-team .rp-pls li + li { border-top: 0; }
+.rp-col > .rp-team .rp-pl { justify-content: center; }
+.rp-pl { position: relative; width: 100%; display: flex; flex-direction: column; gap: 3px; padding: 7px 12px 9px; font: inherit; text-align: left;
+  color: var(--rp-ink); background: transparent; border: 0; cursor: pointer; }
+.rp-pl:hover { background: var(--surface, #151514); }
+.rp-pl.on { background: var(--surface, #151514); }
+.rp-pl.on .rp-nm { color: var(--rp-flame); }
+.rp-l1, .rp-l2 { display: flex; align-items: center; gap: 8px; min-width: 0; height: 17px; }
+.rp-nm { flex: 1; min-width: 0; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rp-kda { font-size: 11.5px; color: var(--rp-ash); white-space: nowrap; }
+.rp-cash { min-width: 48px; text-align: right; font-size: 12px; color: var(--rp-ash); }
+.rp-hpn:empty { display: none; }
+.rp-hpn { min-width: 20px; font-size: 11.5px; font-weight: 700; color: var(--rp-ink); }
+.rp-guns, .rp-nades, .rp-ar, .rp-kit { display: flex; align-items: center; gap: 3px; }
+.rp-nades { flex: 1; min-width: 0; }
+.rp-it { height: 14px; width: auto; opacity: 0.55; }
+.rp-guns .rp-it { height: 15px; opacity: 0.9; }
+.rp-nades .rp-it { height: 12px; }
+.rp-ar .rp-it, .rp-kit .rp-it { height: 12px; opacity: 0.7; }
+.rp-it.held { opacity: 1; }
+em.rp-it { font-style: normal; font-size: 10.5px; height: auto; color: var(--rp-ash); }
+.rp-c4 { display: grid; place-items: center; font-size: 10px; font-weight: 800; color: var(--t); }
+.rp-c4 img { height: 13px; }
+.rp-hp { position: absolute; left: 12px; right: 12px; bottom: 4px; height: 2px; border-radius: 2px; background: rgba(246, 241, 236, 0.08); }
+.rp-hp u { display: block; height: 100%; border-radius: 2px; background: var(--side); transition: width 0.15s; }
+.rp-pl.low .rp-hp u { background: var(--rp-ember); }
+.rp-dead { display: none; }
+.rp-pl.dead .rp-l2, .rp-pl.dead .rp-hp { display: none; }
+.rp-pl.dead .rp-dead { display: flex; align-items: center; gap: 5px; height: 17px; font-size: 11.5px; color: var(--rp-dim); white-space: nowrap; overflow: hidden; }
+.rp-pl.dead .rp-nm, .rp-pl.dead .rp-cash, .rp-pl.dead .rp-kda { color: var(--rp-dim); }
+
+/* mid (the panels stacked beside the radar): one line per player, his name, kills / deaths / assists, money, weapon */
+.rp .rv[data-lay="mid"] .rp-pl { flex-direction: row; align-items: center; gap: 10px; padding: 6px 12px 8px; }
+.rp .rv[data-lay="mid"] .rp-l1 { flex: 1; min-width: 0; }
+.rp .rv[data-lay="mid"] .rp-l2 { flex: none; }
+.rp .rv[data-lay="mid"] .rp-nades, .rp .rv[data-lay="mid"] .rp-ar, .rp .rv[data-lay="mid"] .rp-hpn,
+.rp .rv[data-lay="mid"] .rp-pl.dead .rp-dead { display: none; }
+.rp .rv[data-lay="mid"] .rp-hp { bottom: 3px; }
+
+/* ── the transport's parts; their look in the inline map (chrome: 'map'), the bottom's below ── */
+.rp-dock { display: grid; grid-template-columns: 248px minmax(0, 1fr); border: 1px solid var(--rp-line); border-radius: var(--rp-r); background: var(--rp-panel-bg); }
+.rp-ctl { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 8px 10px; border-right: 1px solid var(--rp-line); }
+.rp-tr { display: flex; align-items: stretch; gap: 0; border: 1px solid var(--rp-line); border-radius: var(--rp-r); overflow: hidden; }
+.rp-tr > * + * { border-left: 1px solid var(--rp-line); }
+.rp-ib, .rp-rate { display: grid; place-items: center; width: 28px; height: 30px; padding: 0; border-radius: 0; border: 0; color: var(--rp-ash);
+  background: transparent; cursor: pointer; font: inherit; }
+.rp-ib svg { width: 14px; height: 14px; }
+.rp-ib:hover:not(:disabled), .rp-rate:hover { color: var(--rp-ink); background: rgba(246, 241, 236, 0.06); }
+.rp-ib:disabled { color: var(--rp-dim); cursor: default; }
+.rp-ib[hidden] { display: none; }
+.rp-rate { width: auto; min-width: 34px; padding: 0 6px; border-radius: var(--rp-r); font-size: 12px; font-weight: 700; color: var(--rp-ink); }
+.rp .rp-ctl .pp { width: 40px; height: 30px; min-width: 0; padding: 0; margin: 0; border: 0; border-radius: 0; font-size: 0; color: var(--black, #0c0c0b);
+  background: var(--rp-flame); cursor: pointer; display: grid; place-items: center; }
+.rp .rp-ctl .pp::before { content: ""; width: 14px; height: 14px; background: currentColor; margin-left: 3px; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.rp .rp-ctl .pp.playing::before { margin-left: 0; clip-path: polygon(0 0, 36% 0, 36% 100%, 0 100%, 0 0, 64% 0, 100% 0, 100% 100%, 64% 100%, 64% 0); }
+.rp .rp-ctl .pp:hover { background: var(--rp-ink); }
+.rp .rp-ctl .clk { font-size: 12.5px; font-weight: 600; color: var(--rp-ash); white-space: nowrap; text-align: center; }
+/* ── the bottom (not the chat's map): the replay's whole width. One row: the round and event steps round play, the
+   seek bar, the clock, speed, Select, the keys and Full screen; the event lanes under it on the seek bar's scale; the
+   whole match at the very bottom ── */
+.rp-foot { grid-area: foot; min-width: 0; border-top: 1px solid var(--rp-line); background: var(--rp-panel-bg); }
+.rp-foot > .rp-dock { grid-template-columns: var(--rp-ctlw) minmax(0, 1fr) var(--rp-ctrw); align-items: center; border: 0; border-radius: 0; background: transparent; }
+.rp-foot .rp-ctl { grid-column: 1; grid-row: 1; flex-direction: row; justify-content: flex-start; gap: 0; padding: 6px 14px 6px var(--rp-pad, 16px); border-right: 0; }
+.rp-foot .rp-tl { display: contents; }
+.rp-foot .tl-seek { grid-column: 2; grid-row: 1; grid-template-columns: minmax(0, 1fr); padding-top: 2px; }
+.rp-foot .tl-seek > .tl-name { display: none; }
+.rp-foot .rp-ctr { grid-column: 3; grid-row: 1; display: flex; align-items: center; justify-content: flex-end; gap: 12px; padding: 6px var(--rp-pad, 16px) 6px 14px; }
+.rp-foot .tl-host { grid-column: 1 / -1; grid-row: 2; padding: 0 0 6px; }
+.rp-foot :is(.tl-lane, .tl-axis) { grid-template-columns: var(--rp-ctlw) minmax(0, 1fr) var(--rp-ctrw); }
+/* the transport's groups: one flat joined strip each, square corners, the buttons sharing their borders */
+.rp-foot .rp-tr { align-items: stretch; gap: 0; border: 1px solid var(--line-strong); border-radius: 0; overflow: visible; }
+.rp-foot .rp-tr > * + * { border-left: 1px solid var(--line-strong); }
+.rp-foot .rp-tr > .rp-keys-w > .rp-keys-b { border: 0; }
+.rp-foot :is(.rp-ib, .rp-rate, .rp-drawer-b) { width: 36px; height: 34px; border: 0; border-radius: 0; }
+.rp-foot .rp-ib svg { width: 16px; height: 16px; }
+.rp-foot .rp-ib:hover:not(:disabled), .rp-foot .rp-rate:hover, .rp-foot .rp-drawer-b:hover { color: var(--rp-ink); background: rgba(246, 241, 236, 0.08); }
+.rp-foot .rp-rate { width: 44px; font-size: 12.5px; font-weight: 700; }
+.rp-foot .rp-drawer-b { width: auto; padding: 0 10px; justify-content: center; font-size: 12.5px; }
+.rp .rp-foot .pp { width: 46px; height: 34px; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 0; font-size: 0; color: var(--black, #0c0c0b);
+  background: var(--rp-flame); cursor: pointer; display: grid; place-items: center; }
+.rp .rp-foot .pp::before { content: ""; width: 13px; height: 13px; background: currentColor; margin-left: 2px; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.rp .rp-foot .pp.playing::before { margin-left: 0; clip-path: polygon(0 0, 36% 0, 36% 100%, 0 100%, 0 0, 64% 0, 100% 0, 100% 100%, 64% 100%, 64% 0); }
+.rp .rp-foot .pp:hover { background: var(--rp-ink); }
+.rp .rp-foot .clk { margin-right: auto; font-size: 14px; font-weight: 700; font-stretch: 112%; color: var(--rp-ink); white-space: nowrap; }
+.rp .rp-foot .rp-sel[aria-pressed="true"] { color: var(--rp-ink); background: rgba(246, 241, 236, 0.12); }
+.rp:has(.rv[data-lay="narrow"]) .rp-foot .rp-drawer-b { display: inline-flex; }
+
+/* ── the filters (replay_filters.js): a small box of checkboxes under the left-hand panel, at the radar's lower left
+   corner just above the transport, flush with the column; two columns, the layers and Utility with its kinds
+   (narrow: in the drawer) ── */
+.rp-filters { flex: none; margin-top: auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border-top: 1px solid var(--rp-line);
+  background: var(--rp-panel-bg); }
+.rp-drawer > .rp-filters { border: 1px solid var(--rp-line); border-radius: var(--rp-r); }
+.rp-fg { display: flex; flex-direction: column; min-width: 0; padding: 8px 10px 9px 12px; }
+.rp-fg + .rp-fg { border-left: 1px solid var(--rp-line); }
+.rp-fl { padding-bottom: 2px; font-size: var(--fs-cap, 12px); color: var(--rp-ash); }
+.rp-f { display: flex; align-items: center; gap: 8px; min-height: 22px; font-size: 12.5px; color: var(--rp-ink); cursor: pointer; white-space: nowrap; }
+.rp-f[hidden] { display: none; }
+.rp-f span { overflow: hidden; text-overflow: ellipsis; }
+.rp-f input { flex: none; width: 14px; height: 14px; margin: 0; accent-color: var(--rp-flame); cursor: pointer; }
+.rp-f:has(input:not(:checked):not(:indeterminate)) span { color: var(--rp-ash); }
+.rp-f:hover span { color: var(--rp-ink); }
+.rp-fh { padding-bottom: 2px; font-weight: 600; }
+
+/* ── the zoom (replay_zoom.js): flush in the radar's lower left corner; the radar pans by dragging while zoomed ── */
+.rp-zoom { position: absolute; left: 0; bottom: 0; z-index: 18; display: flex; border-top: 1px solid var(--rp-line); border-right: 1px solid var(--rp-line);
+  border-radius: 0 var(--rp-r) 0 var(--rp-r); overflow: hidden; background: rgba(12, 12, 11, 0.82); }
+.rp-zoom button { min-width: 30px; height: 28px; padding: 0 8px; font: inherit; font-size: 14px; font-weight: 600; line-height: 1; color: var(--rp-ink);
+  background: transparent; border: 0; border-radius: 0; cursor: pointer; }
+.rp-zoom button + button { border-left: 1px solid var(--rp-line); }
+.rp-zoom [data-rpz="fit"] { font-size: 12px; font-weight: 400; }
+.rp-zoom button:hover { background: rgba(246, 241, 236, 0.1); }
+.rp-stage:not([data-zoomed]) .rp-zoom [data-rpz="fit"] { color: var(--rp-dim); }
+/* a two-floor map's captions (review.css: bottom left of each radar) centred under each radar: the zoom takes the left corner, Full screen the right */
+.rp-stage .rv-floor { left: 25%; transform: translateX(-50%); }
+.rp-stage .rv-floor-r { left: 75%; }
+.rp-stage[data-pan] .rv-cv { cursor: grab; }
+.rp-stage[data-panning] .rv-cv { cursor: grabbing; }
+
+/* ── the whole match (replay_hud.js matchLine): the bottom's last row, the replay's whole width; a segment per round,
+   won green, lost red, its number, how it ended (an icon, its words in the tooltip) and the plant's site; the flame
+   the accent (the round on the radar outlined, the view's rounds topped); a gap where the sides change; the rounds a
+   filter leaves out faint ── */
+.rp-mt { display: flex; gap: 2px; padding: 0 var(--rp-pad, 16px) 8px; }
+.rp-mt[hidden] { display: none; }
+.rp-mts { position: relative; flex: 1 1 0; min-width: 6px; height: 18px; padding: 0 2px; border: 0; border-radius: 0; font: inherit; line-height: 1; cursor: pointer;
+  overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 3px; color: var(--rp-ink); background: rgba(246, 241, 236, 0.06); }
+.rp-mts.won { background: color-mix(in srgb, var(--rp-won) 30%, transparent); box-shadow: inset 0 -2px 0 var(--rp-won); }
+.rp-mts.lost { background: color-mix(in srgb, var(--rp-lost) 30%, transparent); box-shadow: inset 0 -2px 0 var(--rp-lost); }
+.rp-mts.turn { margin-left: 6px; }
+.rp-mts b { font-size: 10px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.rp-mts .sym { --sym-h: 10px; }
+.rp-mts .sym-word { display: none; }
+.rp-mts i { font-style: normal; font-size: 9px; font-weight: 800; line-height: 1; color: var(--t); }
+.rp-mts.in::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--rp-flame); }
+.rp-mts:hover { filter: brightness(1.35); }
+.rp-mts.on { z-index: 1; outline: 2px solid var(--rp-flame); outline-offset: 1px; }
+.rp-mts.out { opacity: 0.3; }
+
+/* ── the timeline: the seek bar, then a lane per kind of event on its scale ── */
+.rp-tl { display: flex; flex-direction: column; min-width: 0; padding: 2px 14px 2px 4px; }
+.tl-seek, .tl-lane, .tl-axis { display: grid; grid-template-columns: 88px minmax(0, 1fr); align-items: center; }
+.tl-name { padding-right: 12px; font-size: var(--fs-cap, 12px); font-weight: 400; color: var(--rp-ash);
+  text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tl-host { position: relative; }
+.tl-lane[hidden] { display: none; }
+.tl-track { position: relative; height: 14px; border-top: 1px solid var(--rp-soft); cursor: pointer; }
+.tl-lane:first-child .tl-track { border-top-color: transparent; }
+.tl-axis .tl-track { height: 14px; cursor: default; border-top: 1px solid var(--rp-line); }
+.tl-axis .tl-track span { position: absolute; top: 2px; transform: translateX(-50%); font-size: 10px; color: var(--rp-dim); pointer-events: none; }
+.tl-ev { position: absolute; top: 50%; z-index: 2; width: 10px; height: 10px; padding: 0; border: 0; border-radius: 50%; transform: translate(-50%, -50%);
+  background: var(--c, var(--rp-ash)); cursor: pointer; transition: transform 0.1s; }
+.tl-ev:hover, .tl-ev:focus-visible { transform: translate(-50%, -50%) scale(1.5); z-index: 3; }
+.tl-ev.s-CT { --c: var(--ct); } .tl-ev.s-T { --c: var(--t); }
+.tl-ev.k-kill { width: 10px; height: 10px; border-radius: 2px; transform: translate(-50%, -50%) rotate(45deg); box-shadow: 0 0 0 1.5px #000; }
+.tl-ev.k-kill:hover { transform: translate(-50%, -50%) rotate(45deg) scale(1.5); }
+.tl-ev.k-kill.hs { box-shadow: 0 0 0 1.5px #000, 0 0 0 3px rgba(255, 255, 255, 0.8); }
+.tl-ev.k-smoke { --c: #cfd3d8; } .tl-ev.k-flash { --c: #ffffff; width: 7px; height: 7px; } .tl-ev.k-he { --c: #ffd23f; }
+.tl-ev.k-molotov, .tl-ev.k-incendiary { --c: #ff8a1f; } .tl-ev.k-decoy { --c: #7c8591; width: 6px; height: 6px; }
+.tl-lane[data-lane="CT"] .tl-ev, .tl-lane[data-lane="T"] .tl-ev { box-shadow: 0 0 0 1.5px #000; }
+.tl-bar { position: absolute; top: 50%; height: 4px; transform: translateY(-50%); border-radius: 2px; opacity: 0.32; pointer-events: none; background: #cfd3d8; }
+.tl-bar.k-molotov, .tl-bar.k-incendiary { background: #ff8a1f; } .tl-bar.k-decoy { background: #7c8591; }
+.tl-bar.k-span { height: 8px; background: var(--rp-flame); opacity: 0.35; }
+.tl-ev.k-plant, .tl-ev.k-explode { --c: var(--t); width: 12px; height: 12px; border-radius: 3px; }
+.tl-ev.k-defuse { --c: var(--ct); width: 12px; height: 12px; border-radius: 3px; }
+.tl-ev.k-contact { --c: transparent; width: 12px; height: 12px; box-shadow: inset 0 0 0 2.5px var(--rp-flame); }
+.tl-ev.k-setup { --c: var(--rp-ink); width: 3px; height: 15px; border-radius: 2px; }
+.tl-ev.k-sign { --c: var(--rp-flame); width: 13px; height: 13px; border-radius: 2px; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.tl-ev.k-mark { --c: var(--rp-flame); width: 4px; height: 14px; border-radius: 2px; }
+/* the sign's and the moments' names beside their mark (replay_hud.js build), leftward near the end */
+.tl-evlab { position: absolute; top: 50%; z-index: 2; transform: translate(9px, -50%); white-space: nowrap; pointer-events: none;
+  font-size: 11.5px; font-weight: 600; color: var(--rp-flame); }
+.tl-evlab.r { transform: translate(calc(-100% - 9px), -50%); }
+.tl-ev.k-hl { --c: var(--rp-flame); width: 9px; height: 9px; }
+.tl-ev.k-span { --c: var(--rp-flame); width: 4px; height: 13px; border-radius: 2px; left: auto; }
+.tl-play { position: absolute; left: 0; top: 0; bottom: 0; z-index: 4; width: 2px; margin-left: -1px; background: var(--rp-flame); pointer-events: none; }
+.tl-ghost { position: absolute; left: 0; top: 0; bottom: 0; z-index: 1; width: 1px; background: rgba(246, 241, 236, 0.35); pointer-events: none; }
+.tl-ghost[hidden] { display: none; }
+.tl-ghost::after { content: attr(data-t); position: absolute; bottom: 100%; left: 4px; font-size: 10.5px; font-weight: 700; color: var(--rp-ink); }
+.rp-tip { position: absolute; z-index: 90; max-width: 340px; padding: 7px 10px; border: 1px solid var(--line-strong); border-radius: var(--rp-r); background: var(--surface, #151514);
+  font-size: 12.5px; line-height: 1.35; color: var(--rp-ink); pointer-events: none; }
+.rp-tip[hidden] { display: none; }
+.rp-tip .faint { color: var(--rp-ash); }
+
+/* the seek bar: thick, its played part in flame; the view's marks as ticks (their words are on the Marks lane) */
+.rp .tl-seek .ov-scrub { position: relative; display: block; width: 100%; padding: 5px 0; }
+.rp .tl-seek .ov-scrub input { display: block; width: 100%; height: 6px; margin: 0; -webkit-appearance: none; appearance: none; border-radius: 0; cursor: pointer;
+  background: linear-gradient(90deg, var(--rp-flame) calc(var(--p, 0) * 100%), rgba(246, 241, 236, 0.12) calc(var(--p, 0) * 100%)); }
+.rp .tl-seek .ov-scrub input::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: var(--rp-ink);
+  border: 3px solid var(--rp-flame); }
+.rp .tl-seek .ov-scrub input::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: var(--rp-ink); border: 3px solid var(--rp-flame); }
+.rp .tl-seek .ov-ticks { position: absolute; left: 0; right: 0; top: 50%; height: 0; pointer-events: none; }
+.rp .tl-seek .ov-tick { top: -7px; width: 2px; height: 14px; margin-left: -1px; background: var(--rp-ink); opacity: 0.7; }
+.rp .tl-seek .ov-tick.x, .rp .tl-seek .ov-tick.rv-mk { background: var(--rp-flame); opacity: 1; width: 3px; top: -9px; height: 18px; }
+.rp .tl-seek .rv-lab { display: none; }
+.rp .tl-seek .rv-span { bottom: -5px; height: 3px; }
+
+.rp .rv[data-lay="narrow"] .rp-dock { grid-template-columns: minmax(0, 1fr); }
+.rp .rv[data-lay="narrow"] .rp-ctl { flex-direction: row; flex-wrap: wrap; justify-content: space-between; border-right: 0; border-bottom: 1px solid var(--rp-line); padding: 8px 10px; }
+
+/* the drawer (narrow): both teams over the page from the bottom, Players in the bar opens it */
+.rp-drawer { display: none; }
+.rp:has(.rv[data-lay="narrow"]) .rp-drawer-b:not([hidden]) { display: inline-flex; }
+.rp .rv[data-lay="narrow"] .rp-dock { grid-template-columns: minmax(0, 1fr); }
+.rp .rv[data-lay="narrow"] .rp-ctl { flex-direction: row; flex-wrap: wrap; justify-content: space-between; border-right: 0; border-bottom: 1px solid var(--rp-line); }
+.rp .rv[data-lay="narrow"] .rp-drawer { position: fixed; left: 0; right: 0; bottom: 0; z-index: 80; display: flex; flex-direction: column; gap: 10px;
+  max-height: 72%; overflow-y: auto; padding: 12px 12px 18px; border-top: 1px solid var(--line-strong); border-radius: 0;
+  background: var(--black, #0c0c0b); transform: translateY(105%); transition: transform 0.16s var(--ease, ease); visibility: hidden; }
+.rp .rv[data-lay="narrow"].rp-drawn .rp-drawer { transform: none; visibility: visible; }
+.rp-drawer > * { flex: none; }
+.rp-drawer-x { align-self: flex-end; }
+
+/* ── a list of several rounds in the sidebar (replay.js list_()): its open list (one round: the one on the radar; all at
+   once: a checkbox each for the rounds on the radar), each round's colour on the radar beside its name ── */
+.rp-dd[hidden] { display: none; }
+.rp-dd-multi:not(.rp-dd-sm) .rp-dd-opt { grid-template-columns: auto minmax(0, 1fr) auto; }
+.rp-dd-multi:not(.rp-dd-sm) .rp-dd-opt > .rp-dd-box { grid-row: span 2; align-self: center; }
+.rp-dd-multi:not(.rp-dd-sm) .rp-dd-opt small { grid-column: 2 / -1; }
+.rp-dd-multi .rp-dd-cur b { font-weight: 600; }
+.rp-dd-all.some .rp-dd-box { border-color: var(--rp-flame); background: linear-gradient(var(--rp-flame), var(--rp-flame)) center / 7px 2px no-repeat; }
+.rp-dd-sw { display: inline-block; width: 9px; height: 9px; margin-right: 7px; border-radius: 50%; background: var(--c); vertical-align: 0; }
+.rp-dd em { font-style: normal; font-weight: 400; font-size: 11.5px; color: var(--rp-ash); }
+.rp-alive { margin: 0; font-size: 12px; color: var(--rp-ash); }
+.rp-alive:empty { display: none; }
+/* several rounds at once: the list's choices, and the other rounds' moments on the seek bar in their colour */
+.rp-many { display: flex; flex-direction: column; gap: 8px; }
+.rp-many[hidden], .rp-seg[hidden] { display: none; }
+.rp-seg { display: flex; gap: 4px; padding: 3px; border: 1px solid var(--line-strong); border-radius: var(--rp-r); }
+.rp-seg button { flex: 1; font: inherit; font-size: 12px; color: var(--rp-ash); background: transparent; border: 0; border-radius: var(--rp-r); padding: 5px 6px;
+  cursor: pointer; white-space: nowrap; }
+.rp-seg button[aria-pressed="true"] { background: var(--black, #0c0c0b); color: var(--rp-ink); font-weight: 600; }
+.rp .tl-seek .ov-tick.rv-co { top: 5px; height: 6px; width: 3px; background: var(--c); opacity: 1; }
+.rp .tl-seek .ov-tick.x.rv-co { top: -9px; width: 6px; height: 6px; border-radius: 50%; }
+/* ── overlay mode: the radar large in the middle, the options left, the checklist right, the controls under ── */
+.rp .ov { --rp-size: 560px; position: relative; inset: auto; z-index: auto; background: transparent; display: block; }
+.rp .ov[hidden] { display: none; }
+.rp .ov-top { min-height: 0; padding: 0 0 10px; border: 0; }
+.rp .ov-title, .rp .ov-x { display: none; }
+.rp .ov-count { display: none; }                 /* the bar says how many rounds */
+.rp .ov-body { padding: 0; display: grid; gap: 12px 16px; align-items: start; }
+.rp .ov[data-lay="wide"] .ov-body { grid-template-columns: minmax(0, 1fr) var(--rp-size) minmax(0, 1fr);
+  grid-template-areas: "o1 map list" "o2 map list" "lg map list" "ctl ctl ctl"; grid-template-rows: auto auto 1fr auto; }
+.rp .ov[data-lay="narrow"] .ov-body { grid-template-columns: minmax(0, 1fr); grid-template-areas: "map" "ctl" "o1" "o2" "lg" "list"; }
+.rp .ov[data-lay] .ov-stage { display: contents; }
+.rp .ov-stage > .ov-mapwrap { grid-area: map; width: var(--rp-size); min-width: 0; }
+.rp .ov-stage > .ov-ctl { grid-area: ctl; width: auto; min-width: 0; gap: 12px; padding: 8px 14px; border: 1px solid var(--rp-line); border-radius: var(--rp-r);
+  background: var(--rp-panel-bg); }
+.rp .ov-stage > :nth-child(3) { grid-area: o1; } .rp .ov-stage > :nth-child(4) { grid-area: o2; }
+.rp .ov-stage > .ov-opts { width: auto; min-width: 0; flex-wrap: wrap; gap: 8px 14px; }
+.rp .ov-stage > .ov-show { flex-wrap: nowrap; gap: 8px; }
+.rp .chk[hidden] { display: none; }
+.rp .ov-tgh { color: var(--rp-ash); }
+.rp .ov[data-lay="wide"] .ov-stage > .ov-opts { justify-self: end; max-width: 420px; padding: 12px 14px; border: 1px solid var(--rp-line); border-radius: var(--rp-r); background: var(--rp-panel-bg); }
+.rp .ov-stage > .ov-legend { grid-area: lg; width: auto; min-width: 0; margin: 0; }
+.rp .ov[data-lay="wide"] .ov-stage > .ov-legend { justify-self: end; max-width: 420px; }
+.rp .ov-map { border-radius: var(--rp-r); box-shadow: 0 0 0 1px var(--rp-line); }
+.rp .ov-list { grid-area: list; min-height: 0; border: 1px solid var(--rp-line); border-radius: var(--rp-r); padding: 10px 12px; background: var(--rp-panel-bg); }
+.rp .ov[data-lay="wide"] .ov-list { height: var(--rp-size); max-width: 520px; overflow-y: auto; }
+.rp .ov-grp h3 { font-weight: 600; font-stretch: 112%; text-transform: none; letter-spacing: 0; }
+.rp .ov-grp h3 .num { margin-left: 6px; font-size: 12px; font-weight: 400; font-stretch: 100%; letter-spacing: 0; text-transform: none; color: var(--rp-ash); }
+.rp .ov-stage > .ov-legend { white-space: normal; overflow: visible; text-overflow: clip; color: var(--rp-dim); font-size: 12px; }
+.rp .ov-row { border-radius: 0; }
+.rp .ov-row.pick { background: var(--surface, #151514); box-shadow: none; }
+.rp .ov-range input { border-radius: var(--rp-r); padding: 2px 8px; border-color: var(--rp-line); background: transparent; }
+.rp .ov-fade input, .rp .ov-scrub input { accent-color: var(--rp-flame); }
+.rp .ov-ctl .pp { min-width: 78px; font: inherit; font-size: 13px; font-weight: 600; color: var(--black, #0c0c0b); background: var(--rp-ink);
+  border: 0; border-radius: var(--rp-r); padding: 8px 16px; cursor: pointer; }
+.rp .ov-ctl .pp:hover { background: var(--rp-ash); }
+/* a fixed width: the clock's words change at the plant ("1:23 left" to "0:12 after the plant in round 3"), and a
+   growing clock shrank the seek bar beside it, so the thumb jumped */
+.rp .ov-ctl .clk { flex: none; width: 24ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 15px; font-weight: 700; font-stretch: 125%; color: var(--rp-ink); }
+.rp .rp-nosync .ov-sync { display: none; }     /* no moment given per round: only from round start */
+.rp .rp-nomedoid [data-ovact="medoid"] { display: none; }   /* no example round among them */
+
+/* ── an interval selected on the seek bar (replay.js select()): the band, the Select button, the armed bar ── */
+.rp-nav { display: none; }
+.rp .rp-sel[aria-pressed="true"] { border-color: var(--rp-ink); font-weight: 600; }
+.rp[data-invented] .rp-sel { display: none; }
+.rp[data-arm] .tl-seek .ov-scrub input { cursor: crosshair; }
+.rp[data-arm] .tl-seek .ov-scrub { outline: 1px dashed var(--line-strong); outline-offset: 3px; border-radius: var(--rp-r); }
+.rp[data-span] .tl-seek .rv-span, .rp[data-arm] .tl-seek .rv-span { bottom: -4px; height: 8px; opacity: 0.35; background: var(--rp-ink); border-radius: 0; pointer-events: none; }
+.rp[data-span] .rp-ask { background: var(--rp-ink); color: var(--black, #0c0c0b); border-color: var(--rp-ink); font-weight: 600; }
+
+/* ── chrome: 'map' (the Ask chat's inline map): the radar, one slim row under it, then the buttons; nothing else ── */
+.rp[data-chrome="map"] { display: flex; flex-direction: column; border-radius: var(--rp-r);
+  /* the whole floor on a small canvas: the markers at their own size (only a name grows, to the theme's
+     --radar-label-min; review.js) */
+  --radar-marks: 1; }
+.rp[data-chrome="map"] .rp-drawer, .rp[data-chrome="map"] .tl-host,
+.rp[data-chrome="map"] .tl-name, .rp[data-chrome="map"] .rp-ib[data-rpk^="ev"], .rp[data-chrome="map"] .rp-ib[data-rpk^="rd"],
+.rp[data-chrome="map"] .rp-filters, .rp[data-chrome="map"] .rp-zoom, .rp[data-chrome="map"] .rp-mt,
+.rp[data-chrome="map"] .rp-rate, .rp[data-chrome="map"] .rv-map .kill-feed, .rp[data-chrome="map"][data-held] .rp-dock { display: none !important; }
+.rp[data-chrome="map"] .rp-body { order: 1; padding: 0; }
+.rp[data-chrome="map"] .rv { gap: 0; }
+.rp[data-chrome="map"] .rv-map canvas { border-radius: 0; box-shadow: none; }
+.rp[data-chrome="map"] .rp-dock { display: flex; align-items: center; gap: 4px; border: 0; border-top: 1px solid var(--rp-line); border-radius: 0; background: transparent; padding: 6px 10px; }
+.rp[data-chrome="map"] .rv .rp-ctl { flex: none; flex-direction: row; flex-wrap: nowrap; gap: 8px; padding: 0; border: 0; }
+.rp[data-chrome="map"] .rp-ctl .pp { width: 32px; height: 32px; margin: 0; align-content: center; }
+.rp[data-chrome="map"] .rp-ctl .pp::before { width: 11px; height: 11px; }
+.rp[data-chrome="map"] .rp-ctl .clk { order: 2; min-width: 4.5ch; }
+.rp[data-chrome="map"] .rp-tl { flex: 1; padding: 0 8px; }
+.rp[data-chrome="map"] .tl-seek { grid-template-columns: minmax(0, 1fr); }
+.rp[data-chrome="map"] > .rp-bar { position: relative; z-index: 20; display: flex; align-items: center; }
+.rp[data-chrome="map"] .rp-actions { flex-direction: row; }
+.rp[data-chrome="map"] .rp-bar { order: 2; min-height: 0; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 8px 10px; border-bottom: 0; border-top: 1px solid var(--rp-line); background: transparent; }
+.rp[data-chrome="map"] .rp-bar:not(:has(.rp-nav:not([hidden]), .rp-act)),
+.rp[data-chrome="map"][data-invented] .rp-bar:not(:has(.rp-nav:not([hidden]), .rp-act:not(.rp-ask))) { display: none; }
+.rp[data-chrome="map"] .rp-nav:not([hidden]) { display: inline-flex; align-items: center; gap: 2px; margin-right: auto; min-width: 0; }
+.rp[data-chrome="map"] .rp-nav-l { font-size: var(--fs-ui, 13px); color: var(--rp-ash); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rp[data-chrome="map"] .rp-act { padding: 5px 12px; }
+.rp[data-chrome="map"] .rp-act:not([data-short]) { font-size: var(--fs-ui, 13px); }
+.rp[data-chrome="map"] .rp-act[data-short] { font-size: 0; }      /* the inline map is narrow at any window: the short words */
+.rp[data-chrome="map"] .rp-act[data-short]::after { content: attr(data-short); font-size: var(--fs-ui, 13px); }
+.rp[data-chrome="map"] .rp-sign { left: 10px; top: 10px; }
+.rp[data-chrome="map"] .rp-sel { order: 3; }
+.rp[data-chrome="map"] .rp-tr, .rp[data-chrome="map"] .rp-tr > * { border: 0; }
+.rp[data-chrome="map"] .rp-ctl .rp-fs { order: 4; }
+
+/* a view's column: the bar on two lines, the rounds under the title */
+/* a narrow replay: the bottom in rows (the transport, then the seek bar, the lanes with short names), the whole match
+   without its numbers and icons where they do not fit */
+@container (max-width: 1100px) { .rp-mts .sym, .rp-mts i { display: none; } }
+@container (max-width: 760px) {
+  .rp-foot > .rp-dock { grid-template-columns: auto minmax(0, 1fr); }
+  .rp-foot .rp-ctl { padding: 8px 6px 4px 10px; }
+  .rp-foot .rp-ctr { grid-column: 2; padding: 8px 10px 4px 6px; flex-wrap: wrap; }
+  .rp-foot .tl-seek { grid-column: 1 / -1; grid-row: 2; padding: 0 10px; }
+  .rp-foot .tl-host { grid-row: 3; }
+  .rp-foot :is(.tl-lane, .tl-axis) { grid-template-columns: 58px minmax(0, 1fr) 10px; }
+  .rp-foot :is(.rp-ib, .rp-rate) { width: 36px; height: 36px; }
+  .rp .rp-foot .pp { width: 46px; height: 46px; margin: 0 2px; }
+  .rp-mts b { display: none; }
+}
+/* a phone: the timeline's names short */
+@container (max-width: 640px) {
+  .rp-act[data-short] { font-size: 0; } .rp-act[data-short]::after { content: attr(data-short); font-size: 13px; }
+  .tl-seek, .tl-lane, .tl-axis { grid-template-columns: 58px minmax(0, 1fr); }
+  .tl-name { padding-right: 8px; font-size: 11px; }
+  .tl-name[data-short] { font-size: 0; } .tl-name[data-short]::after { content: attr(data-short); font-size: 11px; }
+  .tl-track { height: 20px; }
+  .rp .ov-ctl .clk { font-size: 12.5px; font-stretch: 100%; line-height: 1.25; }
+  .rp .seg { max-width: 100%; flex-wrap: wrap; }
+  .rp-mt { padding: 2px 8px 10px; }
+}
+@media (prefers-reduced-motion: reduce) { .rp * { scroll-behavior: auto; transition: none !important; } }
+
+/* ── the Replay tab (views/replay.js): full screen (the app's sidebar and top bar hidden while it is open), the one
+   replay the window's height; its sidebar holds the way of watching, the match picker, the filter's button and the
+   rounds' open list ── */
+body.rp-tab .side, body.rp-tab .scrim, body.rp-tab .top { display: none; }
+body.rp-tab .app { grid-template-columns: minmax(0, 1fr); }
+body.rp-tab .stage { padding: 0; grid-template-columns: minmax(0, 1fr); }
+.rpv { display: flex; flex-direction: column; min-width: 0; min-height: 100vh; font-variant-numeric: tabular-nums lining-nums; }
+.rpv__msg { margin: 0; padding: var(--sp-4, 16px); color: var(--ash); font-size: var(--fs-ui, 13px); }
+.rpv__msg[hidden] { display: none; }
+.rpv__stage { flex: 1; min-width: 0; }
+.rpv__stage > .rp-inline { border: 0; border-radius: 0; }
+.rpv__stage > .rp-inline:not([data-stack]) { height: 100vh; }
+.rpv .rp-title { display: none; }           /* the match and round pickers name what is on the radar */
+/* the way of watching (One round / All at once) over the match picker */
+.rpv__ways { margin-bottom: 6px; }
+/* the filter: a button under the match picker ("Filter" and what it keeps, lit while it keeps less than every round)
+   opening its panel over the page (replay_pick.js float: the top layer, it moves nothing); in it a row each (its label
+   in one column, its dropdown the rest of the width), the same height, and how many rounds it keeps */
+.rpv__fw { margin-top: 2px; }
+.rpv__fb { gap: 10px; }
+.rpv__fb .rpv__fsum { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--ash); }
+.rpv__fb.is-set .rpv__fsum { color: var(--rp-ink); }
+.rpv__fpop { position: fixed; inset: auto; z-index: 90; margin: 0; padding: 12px; box-sizing: border-box; width: 300px; max-width: calc(100vw - 16px);
+  max-height: var(--rp-room, 100vh); overflow-y: auto; display: flex; flex-direction: column; gap: 10px; color: var(--rp-ink);
+  background: var(--surface, #151514); border: 1px solid var(--line-strong); border-radius: var(--rp-r); box-shadow: var(--shadow-float, 0 24px 60px rgba(0, 0, 0, 0.55)); }
+.rpv__fpop[hidden], .rpv__fpop[popover]:not(:popover-open) { display: none; }
+.rpv__frs { display: flex; flex-direction: column; gap: 6px; }
+.rpv__fr { display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: center; gap: 10px; }
+.rpv__fr[hidden] { display: none; }
+.rpv__fl { font-size: 12.5px; color: var(--ash); }
+.rpv__fnote { margin: 0; font-size: 12px; color: var(--ash); }
+.rpv__fnote[hidden] { display: none; }
+
+/* ── several rounds at once (replay.js many()): the team panels only for one round on the radar (or one shown alone);
+   with more, the Players list in their place (the scouted team's numbers on the radar; a click follows him), the
+   chip over the radar while some rounds are shown alone, and the box a drag draws (replay_band.js) ── */
+.rp[data-mode="overlay"]:not([data-one]) .rp-team { display: none; }
+.rp-pnum, .rp-rkey { display: none; }
+.rp[data-mode="overlay"]:not([data-one]) .rp-pnum { flex: none; display: flex; flex-direction: column; gap: 6px; padding: 12px 12px 12px 14px; background: var(--rp-panel-bg); }
+.rp-pnum ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.rp-pnum button { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 30px; padding: 3px 8px 3px 2px; font: inherit; font-size: 13px; text-align: left;
+  color: var(--rp-ink); background: transparent; border: 0; border-radius: 0; cursor: pointer; }
+.rp-pnum button:hover { background: rgba(246, 241, 236, 0.06); }
+.rp-pnum button i { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; font-style: normal; font-size: 11px; font-weight: 800;
+  color: #0b0d10; background: var(--rp-ink); font-variant-numeric: tabular-nums; }
+.rp-pnum button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rp-pnum button[aria-pressed="true"] { color: var(--rp-flame); font-weight: 600; }
+.rp-pnum button[aria-pressed="true"] i { box-shadow: 0 0 0 2px var(--rp-panel-bg), 0 0 0 3.5px #fff; }
+.rp-pnum p { display: flex; align-items: center; gap: 9px; margin: 0; font-size: 12px; color: var(--rp-ash); }
+.rp-pnum p.rp-pnote { display: block; line-height: 1.4; color: var(--rp-dim); }
+.rp-odot { flex: none; width: 7px; height: 7px; margin: 0 6.5px; border-radius: 50%; background: #8a9099; }
+.rp-solo { position: absolute; left: 50%; bottom: 10px; z-index: 19; transform: translateX(-50%); display: inline-flex; align-items: stretch; padding: 0; font: inherit;
+  font-size: 12.5px; color: var(--rp-ink); background: rgba(12, 12, 11, 0.88); border: 1px solid var(--line-strong); border-radius: var(--rp-r); cursor: pointer; overflow: hidden; }
+.rp-solo[hidden] { display: none; }
+.rp-solo b { padding: 5px 10px; font-weight: 600; }
+.rp-solo span { padding: 5px 10px; border-left: 1px solid var(--line-strong); color: var(--rp-flame); }
+.rp-solo:hover span { background: rgba(246, 241, 236, 0.08); }
+.rp[data-mode="overlay"]:not([data-one]) .rp-rkey { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 6px; padding: 12px 0 0;
+  background: var(--rp-panel-bg); }
+.rp-rkey .rp-h { padding: 0 12px 0 14px; }
+.rp-rkey ol { flex: 1 1 auto; min-height: 0; list-style: none; margin: 0; padding: 0; overflow-y: auto; scrollbar-width: thin; }
+.rp-rkey li + li { border-top: 1px solid var(--rp-soft); }
+.rp-rkey button { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; width: 100%; padding: 6px 12px 6px 14px; font: inherit; font-size: 13px; text-align: left;
+  color: var(--rp-ink); background: transparent; border: 0; border-radius: 0; cursor: pointer; box-shadow: inset 3px 0 0 var(--line-strong); }
+.rp-rkey button.won { box-shadow: inset 3px 0 0 var(--rp-won); } .rp-rkey button.lost { box-shadow: inset 3px 0 0 var(--rp-lost); }
+.rp-rkey button:hover { background: rgba(246, 241, 236, 0.06); }
+.rp-rkey button[aria-pressed="true"] { background: var(--surface, #151514); }
+.rp-rkey button[aria-pressed="true"] b { color: var(--rp-flame); }
+.rp-rkey b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rp-rkey b em { font-style: normal; font-weight: 400; font-size: 11.5px; color: var(--rp-ash); }
+.rp-rkey small { font-size: 11.5px; color: var(--rp-ash); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rp[data-mode="overlay"]:not([data-one]) .rp-pnum { border-bottom: 1px solid var(--rp-line); }
+.rp .rv:not([data-lay="wide"]) .rp-pnote { display: none; }     /* one column for the panels: the rounds' list keeps the room (the keys (?) say it) */
+.rp-band { position: absolute; z-index: 17; border: 1px solid var(--rp-flame); background: rgba(255, 145, 21, 0.12); pointer-events: none; }
+.rp-band[hidden] { display: none; }
+
+/* all at once (several rounds on the radar): no widget of one round. The scorebug, the round's event lanes, the
+   match's round strip and the round / event steps describe the round under the set, so they are left out; the seek
+   bar, play and speed stay. One round shown alone (data-one) has them back */
+.rp[data-mode="overlay"]:not([data-one]) .scorebug,
+.rp[data-mode="overlay"]:not([data-one]) .tl-host,
+.rp[data-mode="overlay"]:not([data-one]) .rp-mt,
+.rp[data-mode="overlay"]:not([data-one]) [data-rpk^="rd"],
+.rp[data-mode="overlay"]:not([data-one]) [data-rpk^="ev"] { display: none; }
+
+/* the interval question and the keys in a joined row under the transport; the clock only all at once (one round's
+   scorebug shows the time); Full screen in the radar's bottom-right (below) */
+.rp-foot .rp-ctl { flex-direction: column; align-items: flex-start; gap: 4px; }
+.rp { --rp-ctrw: 24px; }
+.rp[data-mode="overlay"]:not([data-one]) { --rp-ctrw: 170px; }
+.rp:not([data-mode="overlay"]) .rp-foot .clk, .rp[data-one] .rp-foot .clk { display: none; }
+/* Full screen in the radar's bottom-right corner, the zoom group's look (replay.js placeChrome) */
+.rp .rp-fs.rp-fs-c { position: absolute; right: 0; bottom: 0; z-index: 18; width: auto; min-width: 30px; height: 28px; padding: 0 8px;
+  color: var(--rp-ink); border: 0; border-top: 1px solid var(--rp-line); border-left: 1px solid var(--rp-line); border-radius: var(--rp-r) 0 var(--rp-r) 0;
+  background: rgba(12, 12, 11, 0.82); cursor: pointer; }
+.rp .rp-fs.rp-fs-c:hover { background: rgba(38, 37, 35, 0.92); }
+.rp .rp-fs.rp-fs-c svg { width: 14px; height: 14px; }

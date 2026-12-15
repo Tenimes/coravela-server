@@ -1,0 +1,39 @@
+/* the founder's comments (indicators_comments.js): a slot per row and play, its editor, the tools in the filters */
+.cm-b { font: inherit; font-size: var(--fs-xs); color: var(--text-3); background: none; border: 1px dashed var(--line-strong); border-radius: var(--r-sm); padding: 0 6px; cursor: pointer; white-space: nowrap; }
+.cm-b:hover, .cm-b:focus-visible { color: var(--text); border-color: var(--text-2); }
+.cm-b.has { color: var(--accent-ink); background: var(--accent); border: 1px solid var(--accent); font-weight: 600; }
+table.finds th.cmh { cursor: default; }
+td.cmc { white-space: nowrap; }
+.play header .hl [data-cm] { margin-left: auto; }
+.cm-count { margin-left: auto; }
+.cm-tools { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.cm-tools .cm-load { cursor: pointer; }
+.cm-pop { position: absolute; z-index: 40; padding: 10px 12px; background: var(--surface-3); border: 1px solid var(--line-strong); border-radius: var(--r-lg); box-shadow: var(--shadow); font-size: var(--fs-sm); }
+.cm-pop p { margin: 0 0 8px; line-height: 1.4; }
+.cm-v { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-bottom: 8px; }
+.cm-v label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+.cm-v input { accent-color: var(--accent); margin: 0; }
+.cm-f { display: flex; flex-direction: column; gap: 3px; margin-bottom: 8px; color: var(--text-2); }
+.cm-f textarea, .cm-f input { font: inherit; color: var(--text); background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: var(--r-sm); padding: 4px 6px; resize: vertical; }
+.cm-a { display: flex; justify-content: flex-end; gap: 8px; }
+/* the per-round labels under the reviewer's radar */
+.rv-label { margin: 8px 0; padding: 8px 10px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); font-size: var(--fs-sm); }
+.rv-label[hidden] { display: none; }
+.rl-q { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; }
+.rl-q > span { min-width: 170px; color: var(--text-2); }
+.rv-label .lr.on { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
+.rl-n { display: flex; align-items: center; gap: 6px; color: var(--text-2); }
+.rl-n input { flex: 1 1 auto; min-width: 0; font: inherit; color: var(--text); background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: var(--r-sm); padding: 2px 6px; }
+.rl-c { margin: 6px 0 0; }
+/* in a sign's row the comment slot is an icon (a note), amber when it holds a comment; its word on hover (title) */
+td.cmc .cm-b { display: inline-grid; place-items: center; width: 26px; height: 22px; padding: 0; font-size: 0; border-style: solid; border-color: var(--line); }
+td.cmc .cm-b::before { content: ''; width: 11px; height: 11px; background: currentColor; -webkit-mask: var(--ico-note) center / contain no-repeat; mask: var(--ico-note) center / contain no-repeat; }
+td.cmc .cm-b.has { border-color: var(--accent); }
+table.finds th.cmh { font-size: 0; }
+:root { --ico-note: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M1 2.2C1 1.5 1.5 1 2.2 1h7.6c.7 0 1.2.5 1.2 1.2v5.6c0 .7-.5 1.2-1.2 1.2H5L2.4 11V9H2.2C1.5 9 1 8.5 1 7.8z'/%3E%3C/svg%3E"); }
+/* the comment tools in the filters: quiet, on their own line */
+.cm-tools { flex-basis: 100%; }
+.cm-tools .lr { border-color: transparent; color: var(--text-3); font-weight: 500; padding: 1px 4px; }
+.cm-tools .lr:hover { color: var(--accent); border-color: transparent; }
+.cm-coach { padding-top: 6px; border-top: 1px solid var(--line-soft); }
+.cm-coach > .faint { flex-basis: 100%; font-size: var(--fs-xs); }

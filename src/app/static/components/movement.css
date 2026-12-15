@@ -1,0 +1,152 @@
+/* The movement panel (Team overview) and the movement map (Map overview): components/movement_panel.js and
+   movement_map.js, on overview.css's shapes (.ovw-kpi, .ovw-line, folds). Design v3: the team in fire, the other
+   teams in silver, the lanes in the sites' colours. Colours only from theme.css's tokens. */
+.mv-switch, .mvm-ctl { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; }
+
+/* toggles: a row of round pills (designs/visual_language.md section 6): on has the amber edge and wash */
+.mv-seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; border-radius: var(--r-pill, 999px); border: 1px solid var(--line); background: rgba(255, 255, 255, 0.03); }
+.mv-seg button { font: inherit; font-size: var(--fs-ui, 13px); font-weight: 500; line-height: 1.2; padding: 6px var(--sp-3, 12px); border: 1px solid transparent;
+  border-radius: var(--r-pill, 999px); background: none; color: var(--ash); cursor: pointer; white-space: nowrap; transition: color 0.15s, border-color 0.15s, background-color 0.15s; }
+.mv-seg button:hover { color: var(--ink); }
+.mv-seg button[aria-pressed="true"] { color: var(--ink); border-color: var(--amber-line); background: var(--amber-soft); font-weight: 600; }
+.mv-seg button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.mv-body { display: grid; gap: var(--sp-5, 24px); min-width: 0; }
+.mv-lede .mv-r { margin-left: var(--sp-2, 8px); white-space: nowrap; }
+
+/* a count with rounds behind it: underlined, it opens them in the replay */
+.mv-r { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer;
+  text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; transition: text-decoration-color 0.1s; }
+.mv-r:hover { text-decoration-color: var(--amber); }
+.mv-r:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.ovw-kpi__note .mv-r { color: var(--ink); }
+.mv-n { font-weight: 600; }
+
+/* the gaps */
+.mv-finds { display: grid; gap: 12px; }
+.mv-finds ol { border-top: 1px solid var(--line); }
+.mv-finds li { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--line-soft); }
+.mv-finds .num { font-family: var(--font-display); font-size: 20px; font-weight: 800; font-stretch: 112%; color: var(--amber); }
+.mv-finds p { font-size: var(--fs-body, 15px); line-height: 1.45; max-width: 78ch; }
+.mv-finds .mv-r { white-space: nowrap; font-size: var(--fs-ui, 13px); }
+.mv-same { color: var(--ash); font-size: var(--fs-body, 15px); max-width: 70ch; }
+
+.mv-two { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 48px; align-items: start; }
+/* the key areas: the name, the rounds they got there (the team's, the other teams'), then the band */
+/* .ovw-line.mv-reach: above overview.css's .ovw-line li whichever stylesheet loads last */
+.ovw-line.mv-reach li, .ovw-line.mv-reach .mv-reach__head { grid-template-columns: 88px 72px 72px minmax(0, 1fr); gap: var(--sp-5, 24px); }
+.ovw-line.mv-reach li.mv-reach__axis { padding: var(--sp-1, 4px) 0 0; border-bottom: 0; }
+.mv-reach__axis .ovw-axis { margin-left: 0; }
+.mv-reach li.mv-reach__head { padding: var(--sp-2, 8px) 0 0; border-bottom: 0; font-size: var(--fs-cap, 12px); color: var(--ash); }
+.mv-reach__head span, .mv-n { text-align: right; white-space: nowrap; }
+.mv-n { font-size: var(--fs-ui, 13px); }
+.mv-n.is-others { color: var(--ash); }
+.mv-reach .ovw-key { margin-left: calc(232px + 3 * var(--sp-5, 24px)); }
+/* the largest gap to the other teams, marked on its row with the orange square that means "this one" */
+.mv-reach li.is-mark .ovw-line__label { position: relative; }
+.mv-reach li.is-mark .ovw-line__label::before { content: ""; position: absolute; left: calc(-6px - var(--sp-2, 8px)); top: 7px; width: 6px; height: 6px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 8px rgba(255, 193, 7, 0.7); }
+
+/* pack or split */
+.mv-shapes { display: grid; gap: 12px; }
+.mv-shapes ol { border-top: 1px solid var(--line-soft); }
+.mv-shapes li { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 8px 16px; padding: 12px 0; border-bottom: 1px solid var(--line-soft); align-items: center; }
+.mv-shape__t .num { font-size: var(--fs-body, 15px); white-space: nowrap; }
+.mv-shape__t .num small { font-size: 0.8em; color: var(--ash); font-weight: 500; }
+.mv-shape__t > small { display: block; margin-top: 4px; }
+.mv-shape__bars { display: grid; gap: 4px; }
+.mv-stack { display: flex; height: 10px; overflow: hidden; gap: 2px; border-radius: 3px; background: var(--o-track); }
+.mv-stack.is-others { height: 4px; gap: 0; opacity: 0.6; }
+.mv-stack i { width: var(--w); transform-origin: left; animation: grow-x 0.8s var(--ease) both; }
+.mv-shape__keys { grid-column: 2; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: var(--fs-cap, 12px); color: var(--ash); }
+.mv-key { display: inline-flex; gap: 8px; align-items: baseline; }
+.mv-key i { width: 10px; height: 10px; border-radius: 3px; align-self: center; }
+.mv-key .mv-n { color: var(--ink); }
+/* pack, split, loose: the fire from tight to loose (one scale, so one hue) */
+.mv-stack .is-pack, .mv-key.is-pack i { background: var(--hot); }
+.mv-stack .is-split, .mv-key.is-split i { background: var(--ember); }
+.mv-stack .is-loose, .mv-key.is-loose i { background: var(--blood); }
+
+/* over the round */
+.mv-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+.mv-chart { margin: 0; display: grid; gap: 8px; }
+.mv-chart figcaption { font-size: var(--fs-ui, 13px); }
+.mv-chart figcaption span { display: block; color: var(--ash); font-size: var(--fs-cap, 12px); margin-top: 2px; }
+.mv-chart svg { width: 100%; height: auto; overflow: visible; }
+.mv-base { stroke: var(--line); }
+.mv-grid { stroke: var(--line-soft); stroke-dasharray: 2 4; }
+.mv-tick { fill: var(--dim); font-size: 10px; text-anchor: middle; font-variant-numeric: tabular-nums; }
+.mv-tick--y { text-anchor: end; }
+.mv-area { fill: color-mix(in srgb, var(--flame) 18%, transparent); }
+.mv-line { fill: none; stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+.mv-line.is-team { stroke: var(--flame); filter: drop-shadow(0 0 4px rgba(255, 148, 21, 0.55)); }
+.mv-line.is-others { stroke: var(--silver); stroke-width: 1.6; stroke-dasharray: 4 4; }
+.mv-tag { font-size: 11px; font-weight: 600; }
+.mv-tag.is-team { fill: var(--flame); }
+.mv-tag.is-others { fill: var(--ash); font-weight: 400; }
+
+/* lanes */
+.mv-lanes { display: grid; gap: 12px; }
+.mv-legend { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: var(--fs-cap, 12px); color: var(--ash); }
+.mv-lanes ol { border-top: 1px solid var(--line-soft); }
+.mv-lanes li { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 8px 24px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line-soft); }
+.mv-lanes__who { font-size: var(--fs-body, 15px); font-weight: 600; }
+.mv-lanes__who small { display: block; margin-top: 2px; }
+.mv-lanes__who .ovw-standin { margin-left: var(--sp-2, 8px); font-weight: 400; color: var(--ash); }
+.mv-lanes__all .mv-lanes__who { color: var(--ash); font-weight: 400; }
+.mv-lanes__bar { display: flex; height: 26px; overflow: hidden; gap: 2px; border-radius: 6px; }
+.mv-lanes__bar i { width: var(--w); display: grid; place-items: center; font-style: normal; font-size: var(--fs-cap, 12px); min-width: 0; transform-origin: left; animation: grow-x 0.8s var(--ease) both; }
+.mv-lanes__bar .mv-r, .mv-lanes__bar .mv-n { color: #111; font-weight: 700; text-decoration-color: rgba(17, 17, 17, 0.4); font-size: var(--fs-cap, 12px); }
+/* the lanes in the sites' colours (theme.css --site-a / --site-b, the same on every page), Mid silver, spawn faint */
+.mv-lanes__bar .is-Spawn, .mv-key.is-Spawn i { background: rgba(255, 255, 255, 0.1); }
+.mv-lanes__bar .is-A, .mv-key.is-A i { background: var(--site-a); }
+.mv-lanes__bar .is-Mid, .mv-key.is-Mid i { background: var(--silver); }
+.mv-lanes__bar .is-B, .mv-key.is-B i { background: var(--site-b); }
+.mv-lanes__bar .is-Spawn .mv-r, .mv-lanes__bar .is-Spawn .mv-n { color: var(--ink); }
+
+/* the map */
+.mvm-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 40px; align-items: start; margin-top: 16px; }
+.mvm-fig { margin: 0; display: grid; gap: 12px; min-width: 0; justify-items: start; }
+.mvm-fig .mvm-legend { width: min(100%, calc(100vh - 330px)); min-width: 240px; }
+/* no taller than the window less the controls, the colour bar under it and the app's bars: one screen */
+.mvm-stage { position: relative; width: min(100%, calc(100vh - 330px)); min-width: 240px; aspect-ratio: 1; overflow: hidden; background: var(--black); border-radius: var(--r-md, 14px); border: 1px solid var(--line); }
+.mvm-stage canvas { display: block; }
+.mvm-tip { position: absolute; pointer-events: none; display: grid; gap: 2px; padding: var(--sp-2, 8px) var(--sp-3, 12px); border-radius: var(--r, 8px);
+  background: var(--surface); border: 1px solid var(--line-warm); font-size: var(--fs-cap, 12px); max-width: 240px; box-shadow: var(--shadow-float); }
+.mvm-tip b { font-size: var(--fs-ui, 13px); }
+.mvm-tip { width: max-content; }
+.mvm-tip__lean { font-weight: 600; }
+.mvm-tip__lean.is-more { color: var(--flame); }
+.mvm-tip__lean.is-less { color: var(--cool); }
+.mvm-legend { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 4px 12px; font-size: var(--fs-cap, 12px); color: var(--ash); }
+.mvm-legend small { grid-column: 1 / -1; }
+.mvm-ramp { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: linear-gradient(90deg, color-mix(in srgb, var(--ember) 5%, transparent), var(--ember), var(--hot)); }
+.mvm-ramp.is-diff { background: linear-gradient(90deg, var(--cool), color-mix(in srgb, var(--cool) 5%, transparent) 50%, var(--flame)); }
+.mvm-regions { display: grid; gap: 8px; align-content: start; }
+.mvm-regions h4 { font-size: var(--fs-eyebrow, 11px); font-weight: 700; letter-spacing: var(--track-eyebrow, 0.14em); text-transform: uppercase; color: var(--amber); margin-top: 16px; }
+.mvm-regions ol { border-top: 1px solid var(--line-soft); }
+.mvm-regions li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line-soft); }
+.mvm-reg { font-size: var(--fs-body, 15px); font-weight: 600; }
+.mvm-reg small { display: block; margin-top: 2px; }
+
+@media (max-width: 1080px) {
+  .mv-two, .mvm-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  .mv-finds li { grid-template-columns: 28px minmax(0, 1fr); }
+  .mv-finds .mv-r { grid-column: 2; justify-self: start; }
+  .mv-lanes li { grid-template-columns: 1fr; }
+  .ovw-line.mv-reach li, .ovw-line.mv-reach .mv-reach__head { grid-template-columns: minmax(0, 1fr) 72px 72px; gap: var(--sp-2, 8px) var(--sp-3, 12px); }
+  .mv-reach li .ovw-line__track, .mv-reach__axis .ovw-axis { grid-column: 1 / -1; }
+  .mv-reach__axis > span { display: none; }
+  .mv-reach .ovw-key { margin-left: 0; }
+  .mv-charts { grid-template-columns: 1fr; }
+  .mv-shapes li { grid-template-columns: 52px minmax(0, 1fr); }
+  .mv-shape__keys { grid-column: 1 / -1; }
+  .mv-seg button { padding: 8px 11px; font-size: var(--fs-cap, 12px); }
+  .mvm-legend { font-size: var(--fs-cap, 12px); }
+}
+/* CT: players holding each site (movement_panel.js holding()): the team's bar over the other teams', out of five */
+.mv-holding { margin-top: var(--sp-5, 24px); }
+.mv-hold { position: relative; display: grid; gap: 3px; }
+.mv-hold i { display: block; height: 7px; width: var(--w); border-radius: 4px; }
+.mv-hold i.is-team { background: var(--flame); }
+.mv-hold i.is-others { background: var(--line-strong, #555); }

@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ask harness</title>
+<!-- A MOCK FOR LAYOUT WORK: its numbers are not checked. renderRefs below only imitates src/app/chat/render.py (the
+     real printer, tested in src/tests/test_chat_render.py) closely enough to look right; it is not kept in step
+     with every rule, so never read a format off this page.
+     The Ask view (src/app/static/views/ask.js) without the shell and without the model: POST /api/teams/<id>/chat
+     is answered here from a canned response in designs/chat_design.md section 4b's shape: the model's text with refs
+     (answer.raw) is rendered here as the server would, into answer.text with answer.spans for every printed number;
+     a bad ref stays raw and is listed in unverified. The app serves this page at
+     /static/dev/ask_demo.html. ?case= ok (default) | unverified | missing_key | missing | fail | upstream picks the answer;
+     ?ask=1 sends the first example at once; ?team= the team (fut: the round keys are FUT's Ancient demos, so a chip
+     opens the real replay on the FUT fixture); ?offsets=cp sends the offsets as code points without answer.offsets
+     (an older server; the text then starts with an emoji and a math digit, each two UTF-16 units).
+     window.HARNESS.opened lists what the chips asked the replay for. -->
+<link rel="stylesheet" href="/lib/theme.css">
+<link rel="stylesheet" href="/static/theme.css">
+<style> main { max-width: 1312px; margin: 0 auto; padding: 32px var(--pad) 64px; } </style>
+</head>
+<body>
+<main class="stage"><div class="pane" id="pane"></div></main>
+<script type="module">
+  import { createApi } from '../api.js';
+  import replay from '../components/replay.js';
+  import * as view from '../views/ask.js';
+
+  const qs = new URLSearchParams(location.search);
+  const team = qs.get('team') || 'fut';
+  const kase = qs.get('case') || 'ok';
+  const M1 = 'ewc-2026_fut-vs-mouz-m1-ancient', M2 = 'ewc-2026_fut-vs-mouz-m2-ancient', MG = 'ewc-2026_fut-vs-magic-m1-ancient';
+  const label = (stem, n) => `vs ${stem.includes('magic') ? 'MAGIC' : 'MOUZ'} ${stem.match(/-(m\d)-/)[1]}, round ${n}`;
+  const keys = (stem, ns) => ns.map((n) => `${stem}:${n}`);
+  const B = [...keys(M1, [3, 8, 14]), ...keys(M2, [2, 9, 15, 20]), ...keys(MG, [4, 5, 13, 16, 21])];
+  const A = [...keys(M1, [9]), ...keys(MG, [14])];
+  const NONE = [...keys(M2, [3, 4]), ...keys(MG, [6])];
+  const index = Object.fromEntries([...B, ...A, ...NONE, ...keys(M1, [2, 13])].map((k) => {
+    const [stem, n] = k.split(':');
+    return [k, { match: stem, round: +n, map: 'ancient', label: label(stem, n) }];
+  }));
+  // the shapes of src/app/chat/query.py: share (rounds over total_rounds), rate (rounds_when of rounds), quantiles
+  // (n, rounds, q25 q50 q75), the rounds tool's list (key, label, ...; rounds keyed by the row's key) and an
+  // ungrouped query that matched nothing (one row of zeros with a warning), per_round's mean and distribution (one row
+  // per count k after the groups: label_cols = groups + 1); each result's units and label_cols are added below
+  const results = {
+    r1: { id: 'r1', ok: true, describe: 'rounds on T where buy == eco, grouped by plant', measure: 'share', total_rounds: 17,
+      query: { table: 'rounds', where: [{ col: 'side', op: '==', value: 'T' }, { col: 'buy', op: '==', value: 'eco' }], group_by: ['plant'], measure: { fn: 'share' } },
+      columns: ['plant', 'rounds', 'share', 'ci_low', 'ci_high'],
+      rows: [['B', 12, 0.706, 0.469, 0.867], ['A', 2, 0.118, 0.033, 0.343], [null, 3, 0.176, 0.062, 0.41]],
+      test: null, rounds: { B, A, null: NONE }, warnings: ['only 2 rounds in A: the interval is wide'] },
+    r2: { id: 'r2', ok: true, describe: 'rounds on T where buy == eco and plant == B: did they win', measure: 'rate', total_rounds: 12,
+      query: { table: 'rounds', where: [{ col: 'side', op: '==', value: 'T' }, { col: 'buy', op: '==', value: 'eco' }, { col: 'plant', op: '==', value: 'B' }], group_by: ['opp_buy'], measure: { fn: 'rate', when: [{ col: 'won', op: '==', value: true }] }, test: true },
+      columns: ['opp_buy', 'rounds', 'rounds_when', 'rate', 'ci_low', 'ci_high'],
+      rows: [['full', 9, 2, 0.222, 0.063, 0.547], ['force', 3, 2, 0.667, 0.208, 0.939]],
+      test: { name: 'fisher', p: 0.205, note: 'the two groups do not differ beyond chance' },
+      rounds: { full: B.slice(0, 9), force: B.slice(9) }, rounds_when: { full: B.slice(0, 2), force: B.slice(9, 11) }, warnings: [] },
+    r3: { id: 'r3', ok: true, describe: 'events: first T kill, grouped by round.buy, quantiles of t', measure: 'quantiles', total_rounds: 17,
+      query: { table: 'events', where: [{ col: 'kind', op: '==', value: 'kill' }, { col: 'team', op: '==', value: 'us' }, { col: 'first', op: '==', value: true }], group_by: ['round.buy'], measure: { fn: 'quantiles', col: 't', q: [0.25, 0.5, 0.75] } },
+      columns: ['round.buy', 'n', 'rounds', 'q25', 'q50', 'q75'], rows: [['eco', 14, 14, 22.1, 31.4, 44], ['force', 3, 3, 12.5, 18, 27.25]],
+      test: null, rounds: { eco: [...B.slice(0, 12), ...A], force: NONE }, warnings: [] },
+    r4: { id: 'r4', ok: false, error: "unknown column 'site'; columns: plant, hit_site, ..." },
+    r5: { id: 'r5', ok: true, describe: 'rounds with side == T and buy == eco and plant == A', measure: 'list', total_rounds: 2,
+      query: { table: 'rounds', where: [{ col: 'side', op: '==', value: 'T' }, { col: 'buy', op: '==', value: 'eco' }, { col: 'plant', op: '==', value: 'A' }], limit: 50 },
+      columns: ['key', 'label', 'side', 'buy', 'plant', 'won'], rows: A.map((k) => [k, index[k].label, 'T', 'eco', 'A', false]),
+      rows_total: 2, test: null, rounds: Object.fromEntries(A.map((k) => [k, [k]])), warnings: [] },
+    r7: { id: 'r7', ok: true, describe: 'rounds on T where buy == eco and plant != null, median of plant_t', measure: 'median', total_rounds: 14,
+      query: { table: 'rounds', where: [{ col: 'side', op: '==', value: 'T' }, { col: 'buy', op: '==', value: 'eco' }, { col: 'plant', op: '!=', value: null }], group_by: [], measure: { fn: 'median', col: 'plant_t' } },
+      columns: ['n', 'rounds', 'median'], rows: [[14, 14, 58.5]], test: null, rounds: { all: [...B, ...A] }, warnings: [] },
+    r8: { id: 'r8', ok: true, describe: 'rounds where plant != null, grouped by side and plant: did they win', measure: 'rate', total_rounds: 31,
+      query: { table: 'rounds', where: [{ col: 'plant', op: '!=', value: null }], group_by: ['side', 'plant'], measure: { fn: 'rate', when: [{ col: 'won', op: '==', value: true }] } },
+      columns: ['side', 'plant', 'rounds', 'rounds_when', 'rate', 'ci_low', 'ci_high'],
+      rows: [['T', 'A', 6, 2, 0.333, 0.097, 0.7], ['T', 'B', 25, 14, 0.56, 0.371, 0.733]],
+      test: null, rounds: { 'T | A': [...A, ...keys(M1, [2, 13]), ...keys(M2, [3, 4])], 'T | B': [...B, ...B.slice(0, 12), MG + ':6'] }, warnings: [] },
+    r6: { id: 'r6', ok: true, describe: 'rounds on T where buy == eco and plant == A and won == true', measure: 'rate', total_rounds: 0,
+      query: { table: 'rounds', where: [{ col: 'side', op: '==', value: 'T' }, { col: 'plant', op: '==', value: 'A' }, { col: 'won', op: '==', value: true }], group_by: [], measure: { fn: 'rate', when: [{ col: 'buy', op: '==', value: 'eco' }] } },
+      columns: ['rounds', 'rounds_when', 'rate', 'ci_low', 'ci_high'], rows: [[0, 0, 0, 0, 0]],
+      test: null, rounds: { all: [] }, rounds_when: { all: [] }, warnings: ['no rows match these conditions: the result is empty'] },
+    r9: { id: 'r9', ok: true, describe: 'event rows where kind == smoke and team == us, grouped by round.side; per_round, its mean over the rounds', measure: 'per_round', total_rounds: 31,
+      query: { table: 'events', where: [{ col: 'kind', op: '==', value: 'smoke' }, { col: 'team', op: '==', value: 'us' }], group_by: ['round.side'], measure: { fn: 'per_round', stat: 'mean' } },
+      columns: ['round.side', 'rounds', 'rows', 'mean'], rows: [['CT', 14, 38, 2.714], ['T', 17, 61, 3.588]],
+      test: null, rounds: { CT: [...NONE, ...A, ...keys(M1, [2, 13])], T: B }, warnings: [] },
+    r10: { id: 'r10', ok: true, describe: 'event rows where kind == kill and team == us, on T; per_round, how many rounds have each count', measure: 'per_round', total_rounds: 17,
+      query: { table: 'events', where: [{ col: 'kind', op: '==', value: 'kill' }, { col: 'team', op: '==', value: 'us' }], where_round: [{ col: 'side', op: '==', value: 'T' }], group_by: [], measure: { fn: 'per_round', stat: 'distribution' } },
+      columns: ['count', 'rounds', 'share', 'ci_low', 'ci_high'],
+      rows: [[1, 2, 0.118, 0.033, 0.343], [2, 3, 0.176, 0.062, 0.41], [3, 5, 0.294, 0.133, 0.531], [4, 4, 0.235, 0.096, 0.473], [5, 3, 0.176, 0.062, 0.41]],
+      test: null, rounds: { 1: A, 2: NONE, 3: B.slice(0, 5), 4: B.slice(5, 9), 5: B.slice(9) }, warnings: [] },
+  };
+  // the server's units ("s" a time column, "$" money) and how many leading columns label a row
+  const TIME = /^(t|t_end|.+_t)$/;
+  for (const r of Object.values(results)) {
+    if (!r.ok) continue;
+    const m = r.query.measure || {};
+    const timed = m.col && TIME.test(m.col);
+    r.units = Object.fromEntries(r.columns.map((c) => [c, timed && /^(q\d+|median|mean)$/.test(c) ? 's' : null]));
+    if (r.measure !== 'list') r.label_cols = (r.query.group_by || []).length + (m.stat === 'distribution' ? 1 : 0);
+  }
+  // the model's text: refs only, no digit (section 4b); the unverified case adds a ref to a row r1 does not have and
+  // one free digit
+  const raw = 'On eco rounds they plant **B**: {r1|B|k_of_n} rounds, {r1|B|share} (interval {r1|B|ci}) [r1]. A is rare, '
+    + `{r1|A|rounds} rounds, the last {r5|${A[1]}|round} [r5].\n\n`
+    + 'After a B plant on an eco:\n- against a full buy they won {r2|full|k_of_n} [r2]\n'
+    + '- against a force, {r2|force|k_of_n}; the gap could be luck ({r2|p}) [r2]\n\n'
+    + 'Their first kill on an eco comes after a median of {r3|eco|q50} [r3], the plant after {r7|all|median}. '
+    + 'Over all their T plants on A they won {r8|T & A|rate} ({r8|T & A|k_of_n}; {r8|total} with a plant).'
+    + (kase === 'unverified' ? ' On C they plant {r1|C|share}, in 4 rounds.' : '')
+    + ' They throw {r9|T|mean} smokes a T round [r9]; most often they get {r10|3|count} kills, in {r10|3|rounds} rounds ({r10|3|share}) [R10].'
+    + ' Ask `which areas` for the route.';
+  const cp = qs.get('offsets') === 'cp';
+  const { text, spans, unverified } = renderRefs((cp ? '🙂 𝟒 ' : '') + raw, results, index);
+  // a free digit the checker flagged, by its offset
+  if (kase === 'unverified') unverified.push({ token: '4', at: text.indexOf('4 rounds') });
+  const response = { answer: { text, raw, spans, offsets: 'utf16', show: [{ result: 'r1', as: 'table' }, { result: 'r2', as: 'table' }, { result: 'r3', as: 'table' }, { result: 'r5', as: 'table' }, { result: 'r6', as: 'table' }, { result: 'r8', as: 'table' }, { result: 'r9', as: 'rounds' }, { result: 'r10', as: 'table' }] },
+    warnings: ['the answer counts FUT\'s rounds on Ancient only'],
+    results, verified: !unverified.length, unverified, steps: 6,
+    model: 'claude-sonnet-5-5', usage: { input_tokens: 18342, output_tokens: 611 }, rounds_index: index };
+
+  // the server's renderer, as far as this page needs it: each ref printed from its cell, its span kept; a ref that
+  // names no row or column stays as its raw token and is listed unverified
+  function renderRefs(src, res, idx) {
+    // render.py's decimals of a percentage column: none, one more while two different values would print alike
+    const digits = (r, c) => {
+      const vals = [...new Set(r.rows.map((x) => x[r.columns.indexOf(c)]).filter((v) => typeof v === 'number'))];
+      return new Set(vals.map((v) => (v * 100).toFixed(0))).size < vals.length ? 1 : 0;
+    };
+    const pn = (r, c, v) => (v * 100).toFixed(digits(r, c));
+    const print = (r, row, col) => {
+      if (!r || !r.ok) return null;
+      if (col === 'total') return r.total_rounds != null ? `${r.total_rounds} ${r.total_rounds === 1 ? 'round' : 'rounds'}` : null;
+      if (col === 'p') return r.test && r.test.p != null ? (r.test.p < 0.001 ? 'p < 0.001' : `p = ${r.test.p}`) : null;
+      if (col === 'round') return idx[row] ? idx[row].label : null;
+      const g = r.label_cols || 0;
+      const i = r.rows.findIndex((x) => (g ? x.slice(0, g).map((v) => (v == null ? 'null' : String(v))).join(' | ') : 'all') === row);
+      if (i < 0) return null;
+      const at = (c) => r.columns.indexOf(c);
+      const v = (c) => r.rows[i][at(c)];
+      if (col === 'k_of_n') return r.measure === 'rate' ? `${v('rounds_when')} of ${v('rounds')}` : `${v('rounds')} of ${r.total_rounds}`;
+      if (col === 'ci') return `${pn(r, 'ci_low', v('ci_low'))}-${pn(r, 'ci_high', v('ci_high'))}%`;
+      if (at(col) < 0) return null;
+      if (col === 'share' || col === 'rate') return `${pn(r, col, v(col))}%`;
+      return r.units[col] === 's' ? `${v(col)} s` : String(v(col));
+    };
+    let out = '';
+    let from = 0;
+    const spans = [];
+    const bad = [];
+    for (const m of src.matchAll(/\{(r\d+)\|([^{}|]*)(?:\|([^{}|]*))?\}/g)) {
+      const [id, a, b] = [m[1], m[2], m[3]];
+      const [row, col] = b === undefined ? [null, a] : [a.split(' & ').join(' | '), b];
+      const shown = print(res[id], row, col);
+      out += src.slice(from, m.index);
+      if (shown == null) bad.push({ token: m[0], at: out.length });
+      else spans.push({ start: out.length, end: out.length + shown.length, result: id, row, col, text: shown });
+      out += shown == null ? m[0] : shown;
+      from = m.index + m[0].length;
+    }
+    return { text: out + src.slice(from), spans, unverified: bad };
+  }
+  // an older server: code-point offsets (Python's) and no answer.offsets
+  if (cp) {
+    const toCp = (i) => [...text.slice(0, i)].length;
+    for (const s of spans) { s.start = toCp(s.start); s.end = toCp(s.end); }
+    for (const b of unverified) b.at = toCp(b.at);
+    delete response.answer.offsets;
+  }
+  const ERRORS = { missing_key: [503, { error: 'set ANTHROPIC_API_KEY', missing_key: true }],
+    missing: [404, { error: 'facts not computed', missing: true }], fail: [500, { error: 'the query engine crashed' }],
+    upstream: [502, { error: 'overloaded_error: Overloaded', upstream: true, status: 529 }] };
+
+  const realFetch = window.fetch.bind(window);
+  window.fetch = async (url, init = {}) => {
+    if (init.method === 'POST' && /\/api\/teams\/[^/]+\/chat$/.test(String(url))) {
+      window.HARNESS.sent.push(JSON.parse(init.body));
+      await new Promise((r) => setTimeout(r, +(qs.get('delay') || 600)));
+      const [status, body] = ERRORS[kase] || [200, response];
+      return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+    }
+    return realFetch(url, init);
+  };
+
+  const api = createApi();
+  const R = replay.createReplay({ api });
+  const opened = [];
+  window.HARNESS = { sent: [], opened, replay: R };
+  const ctx = { api, params: { id: team }, team: { id: team, name: team.toUpperCase() }, signal: new AbortController().signal,
+    replay: { ...R, open: (o) => { opened.push(o); return qs.get('noreplay') ? null : R.open(o); } } };
+  try { sessionStorage.removeItem(`coravela.ask.v1.${team}`); } catch { /* storage off */ }
+  await view.render(document.getElementById('pane'), ctx);
+  if (qs.get('ask')) document.querySelector('[data-example]').click();
+</script>
+</body>
+</html>

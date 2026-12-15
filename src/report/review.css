@@ -1,0 +1,55 @@
+/* the round reviewer (review.js, the indicator page): one round in the page's left column, drawn by the replay's
+   renderer with its scorebug, kill feed and team lists (src/replay/radar.css, under the replay page's token names) */
+.rv { display: flex; flex-direction: column; gap: 8px; --text-main: var(--text); --text-dim: rgba(255, 255, 255, 0.5);
+  --font-mono: var(--font-display); --accent-color: var(--accent); }
+.rv[hidden] { display: none; }
+.rv-tabs { display: flex; flex-wrap: wrap; }
+.rv-tabs button { flex: 1 1 auto; }
+.rv-tabs .num { margin-left: 4px; }
+.rv-head { display: flex; align-items: center; gap: 8px; }
+.rv-what { flex: 1; min-width: 0; font-size: var(--fs-md); }
+.rv-round { font-family: var(--font-display); }
+.rv-head .lr:disabled { opacity: 0.4; cursor: default; }
+.rv-sign { margin: 0; font-size: var(--fs-sm); line-height: 1.45; color: var(--text-2); }
+.rv-map { position: relative; margin-top: 40px; }   /* the scorebug sits above the radar (radar.css) */
+.rv-map canvas { display: block; width: 100%; aspect-ratio: 1; border-radius: var(--r); background: #050505; }
+.rv-map .kill-feed { font-size: var(--fs-xs); }
+/* a two-floor map (review.js): two radars side by side, upper left, lower right, each captioned in its bottom corner */
+.rv-map.rv-two canvas { aspect-ratio: 2; }
+.rv-floor { position: absolute; bottom: 8px; left: 10px; line-height: 1; pointer-events: none; font-size: var(--fs-xs); font-weight: 700;
+  letter-spacing: var(--label-track, 0.12em); text-transform: uppercase; color: var(--text-3, #8b929b); }
+.rv-floor-r { left: calc(50% + 10px); }
+.rv-teams { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.rv .hud { position: static; width: auto; }   /* the team lists under the radar, CT left, T right */
+@media (max-width: 420px) { .rv-teams { grid-template-columns: minmax(0, 1fr); } }
+.rv .ov-ctl, .rv .ov-opts { width: 100%; }
+.rv .ov-ctl { flex-wrap: wrap; row-gap: 24px; padding: 4px 0 16px; }
+.rv .ov-scrub { order: 3; flex-basis: 100%; }
+.rv .ov-ctl .clk { flex: 1; }
+.rv .ov-tick { background: var(--accent); }
+.rv .ov-tick.x { background: var(--text); }
+.rv .ov-tick.rv-co { background: var(--c); height: 5px; }   /* another round on the same radar: its moment, in its colour */
+.rv-span { position: absolute; bottom: -6px; height: 4px; min-width: 3px; background: var(--accent); opacity: 0.45; border-radius: 2px; pointer-events: auto; }
+.rv-lab { position: absolute; left: 50%; transform: translateX(-50%); max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-xs); color: var(--text-2); pointer-events: none; }
+.rv-lab.l { left: 0; transform: none; } .rv-lab.r { left: auto; right: 0; transform: none; }
+.rv-set .rv-lab { top: 9px; }
+.rv-x .rv-lab { bottom: 9px; color: var(--text); }
+.rv-legend { margin: 0; font-size: var(--fs-sm); }
+.rv-cause { font-size: var(--fs-sm); border-left: 2px solid var(--accent); padding: 4px 0 4px 10px; }
+.rv-cause[hidden] { display: none; }
+.rv-cause p { margin: 0 0 4px; }
+.rv-cause ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.rv-cause li.on b { color: var(--accent); }
+.rv-cause > .lr { margin-bottom: 6px; }
+.rv-wl { display: inline-block; min-width: 18px; text-align: center; font-weight: 700; margin-left: 2px; }
+.rv-wl.w { color: var(--good); border-color: var(--good); }
+.rv-wl.l { color: var(--bad); border-color: var(--bad); }
+/* the reviewer as the replay's: the round's name in the display face, the sign's sentence two lines until hovered */
+.rv-round { font-weight: 700; }
+.rv-sign { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; cursor: default; }
+.rv-sign:hover { -webkit-line-clamp: unset; }
+.rv .ov-ctl .clk { font-size: var(--fs-md); }
+.rv-label { background: var(--surface); border-color: var(--line-soft); border-left: 3px solid var(--accent); }
+.rv-legend { font-size: var(--fs-xs); }
+.rv-tabs { flex-wrap: nowrap; }
+.rv-tabs button { flex: 1 1 auto; min-width: 0; padding: 3px 6px; font-size: var(--fs-xs); overflow: hidden; text-overflow: ellipsis; }

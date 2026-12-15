@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<style>{{THEME}}</style>
+<style>{{CSS}}</style>
+</head>
+<body>
+<header id="top">
+  <span class="brand-logo" title="Coravela">{{LOGO}}</span>
+  <div class="context"><b id="teamName">Viewer</b><span id="mapName"></span><span id="sample"></span></div>
+  <nav id="modes" class="seg" aria-label="View">
+    <button data-mode="round" title="One round (R)">Round</button>
+    <button data-mode="overlay" title="Many rounds at one moment (O)">Overlay</button>
+    <button data-mode="utility" title="Every grenade (U)">Utility</button>
+    <button data-mode="player" title="One player's rounds">Player</button>
+    <button data-mode="reads" title="The tell engine's reads">Reads</button>
+  </nav>
+  <div class="spacer"></div>
+  <div id="sideSeg" class="seg" aria-label="Side"></div>
+  <div class="filters">
+    <div id="filterChips"></div>
+    <button id="btnFilters" class="btn" aria-expanded="false" title="Filter the rounds">Filters</button>
+    <div id="filterPop" class="pop" hidden></div>
+  </div>
+  <div class="tools">
+    <button id="btnExport" class="btn" aria-expanded="false" title="Share or save this view">Share</button>
+    <div id="exportPop" class="pop menu" hidden>
+      <button id="btnShare">Copy link to this moment<span class="key">Ctrl+C</span></button>
+      <button id="btnPng">Save image<span class="key">Ctrl+E</span></button>
+      <button id="btnClip">Save 15 s clip<span class="key">Ctrl+Shift+E</span></button>
+    </div>
+    <button id="btnHelp" class="btn btn-ghost" title="Keyboard shortcuts and what the labels mean (?)">?</button>
+  </div>
+</header>
+<main>
+  <aside id="left"></aside>
+  <section id="stage">
+    <canvas id="map"></canvas>
+    <canvas id="ink"></canvas>
+    <div id="hud"></div>
+    <div id="drawbar" class="pop">
+      <button data-tool="arrow" title="Arrow">&#8599;</button><button data-tool="pen" title="Pen">&#9998;</button>
+      <button data-tool="circle" title="Circle">&#9711;</button><button data-tool="text" title="Text">T</button>
+      <button data-color="#4da3ff" class="sw" style="background:#4da3ff" title="Us"></button>
+      <button data-color="#ff8a3d" class="sw" style="background:#ff8a3d" title="Them"></button>
+      <button data-color="#f2f2f2" class="sw" style="background:#f2f2f2" title="Neutral"></button>
+      <button data-tool="none" title="Stop drawing (Esc)">&#10005;</button>
+    </div>
+    <div id="toast" class="pop"></div>
+    <div id="tip"></div>
+  </section>
+  <aside id="right"></aside>
+</main>
+<footer id="bottom">
+  <button id="play" class="btn btn-primary" title="Play / pause (Space)">&#9654;</button>
+  <button id="speed" class="btn btn-ghost" title="Speed (Up / Down)">x1</button>
+  <div id="timeline"><canvas id="tl"></canvas><div id="tltip"></div></div>
+  <span id="clock">1:55</span>
+  <div class="foot-tools">
+    <button id="btnLayers" class="btn" aria-expanded="false" title="What the map shows">Layers</button>
+    <div id="layersPop" class="pop menu" hidden></div>
+    <button id="btnDraw" class="btn" title="Draw on the map (W)">Draw</button>
+  </div>
+</footer>
+<div id="help" hidden></div>
+<script>window.RADAR_SRC = "{{RADAR}}";</script>
+<script>{{RENDERER}}</script>
+<script>{{JS}}</script>
+</body>
+</html>

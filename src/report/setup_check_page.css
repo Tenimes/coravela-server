@@ -1,0 +1,18 @@
+/* the setup cross-check's page (setup_check_page.js): the counts, then the rounds where the two methods disagree in
+   the indicator page's table format (indicators_page.css) */
+body.sc .main { grid-template-columns: minmax(0, 0.62fr) minmax(0, 1.38fr); }
+body.sc .top h1 { margin: 0; }
+body.sc h2 { margin: 0 0 8px; font-family: var(--font-display); font-size: var(--fs-lg); font-weight: 600; }
+.counts { margin-bottom: 22px; }
+.counts table.finds td.num { text-align: right; padding-right: 14px; }
+.dis .tablewrap { overflow-x: auto; }
+table.sc th { cursor: default; }
+table.sc td .faint { font-size: var(--fs-xs); }
+table.sc td.bt { white-space: normal; min-width: 120px; }
+table.sc td.bt .lr { margin: 2px 4px 2px 0; }
+@media (max-width: 900px) { body.sc .main { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 600px) {
+  body.sc .main { padding: 16px 16px 48px; }
+  .seg.lists { display: flex; flex-wrap: wrap; width: 100%; }
+  .seg.lists button { flex: 1 1 auto; white-space: normal; text-align: left; }
+}

@@ -1,0 +1,100 @@
+/* The saves components (saves_panel.js on the team overview, saves_map.js on the map overview). They sit inside the
+   overview views and use their shapes (overview.css: .ovw-kpi, .ovw-sub, folds); everything below is their own,
+   colours from theme.css's tokens. */
+.sv .is-few { opacity: 0.55; }
+.sv-map-name { color: var(--ash); font-weight: 400; }
+
+/* a count that opens its rounds in the replay */
+.sv-n { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline;
+  text-decoration-color: var(--line-strong); text-decoration-thickness: 1px; text-underline-offset: 3px; transition: text-decoration-color 0.1s; }
+.sv-n:hover { text-decoration-color: var(--amber); }
+.sv-n:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.sv-n.is-off { cursor: default; text-decoration: none; }
+
+.sv-bar { position: relative; display: block; height: 6px; border-radius: var(--r-pill); background: var(--o-track); }
+.sv-bar i { position: absolute; inset: 0 auto 0 0; width: var(--w); border-radius: inherit; background: var(--hot-grad); transform-origin: left; animation: grow-x 0.8s var(--ease) both; }
+.sv-bar u { position: absolute; top: -4px; bottom: -4px; left: var(--m); width: 2px; margin-left: -1px; border-radius: 1px; background: #fff; text-decoration: none; }
+
+/* a full buy next round: after a save, after other losses */
+.sv-next { display: grid; gap: 12px; }
+.sv-next .ovw-tempo div { grid-template-columns: 96px minmax(0, 1fr) 72px; font-size: var(--fs-ui, 13px); }
+/* the map overview's key numbers, a side */
+.sv-side { display: grid; gap: 8px; min-width: 0; }
+
+/* what their CT saves carry into the next round: one line each for guns, armour and grenades */
+.sv-carry ul { display: grid; gap: 6px; margin-top: 4px; }
+.sv-carry li { display: grid; grid-template-columns: 28px 40px minmax(0, 1fr); gap: 10px; align-items: center; font-size: var(--fs-body, 15px); }
+.sv-carry li > :first-child { width: 28px; height: 18px; object-fit: contain; opacity: 0.85; }
+.sv-carry b { font-family: var(--font-display); font-weight: 800; font-stretch: 112%; font-size: 22px; line-height: 1; letter-spacing: -0.02em; text-align: right; }
+.sv-carry li span { color: var(--ink); }
+.sv-carry li small { color: color-mix(in srgb, var(--ink) 72%, var(--ash)); font-size: 14px; }
+.sv-carry__kinds { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; margin-top: 6px; }
+
+.sv-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: var(--sp-7, 48px); align-items: start; }
+.sv-two > div { display: grid; gap: var(--sp-3, 12px); min-width: 0; align-content: start; }
+
+/* the team overview: full buy next round and when they give up in the left column, the three cards beside both, filling the height */
+.sv > .ovw-split:has(.sv-calls) { align-items: stretch; }
+.sv > .ovw-split:has(.sv-calls) > .ovw-split__side { align-content: stretch; }
+.sv > .ovw-split:has(.sv-calls) .ovw-kpis { grid-auto-rows: 1fr; }
+
+/* when they give up: CTs against Ts at the call */
+.sv-calls ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--sp-2); }
+.sv-calls li { display: grid; gap: 4px; align-content: start; padding: var(--sp-3) var(--sp-4); border-radius: var(--r-md); border: 1px solid var(--line); background: var(--card-2); }
+.sv-calls li span { font-size: var(--fs-cap, 12px); color: var(--ash); line-height: 1.4; }
+.sv-calls li small { display: block; color: var(--dim); }
+.sv-chip { font-family: var(--font-display); font-weight: 800; font-stretch: 112%; font-size: 24px; letter-spacing: -0.02em; line-height: 1; text-align: left; width: fit-content; }
+.sv-chip i { font-style: normal; font-size: 0.5em; color: var(--ash); margin: 0 4px; font-weight: 600; }
+.sv-none { color: var(--dim); font-size: var(--fs-ui, 13px); }
+
+.sv-table { width: 100%; border-collapse: collapse; font-size: var(--fs-ui, 13px); font-variant-numeric: tabular-nums; }
+.sv-table th, .sv-table td { padding: var(--sp-2, 8px) var(--sp-3, 12px); text-align: right; border-bottom: 1px solid var(--line); font-weight: 400; vertical-align: baseline; }
+.sv-table th:first-child { text-align: left; font-weight: 600; padding-left: 0; }
+.sv-table thead th { color: var(--ash); font-size: var(--fs-cap, 12px); font-weight: 400; border-bottom-color: var(--line-strong); }
+.sv-table small { color: var(--ash); font-size: var(--fs-cap, 12px); }
+.sv-table td .sv-n { font-weight: 600; }
+.sv-table .sv-o { color: var(--ash); }
+
+.sv-note { font-size: var(--fs-cap, 12px); color: var(--ash); }
+
+/* the map overview's blocks, inside Details */
+.sv-block { display: grid; gap: 24px; }
+.sv-block + .sv-block { border-top: 1px solid var(--line-soft); padding-top: 28px; }
+.sv-block__title { font-family: var(--font-display); font-size: 17px !important; font-weight: 700 !important; font-stretch: 112%; }
+.sv-how { display: grid; gap: 16px; }
+.sv-how .ovw-tempo div, .sv-site .ovw-tempo div { grid-template-columns: 110px minmax(0, 1fr) 36px; }
+.sv-sites { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; }
+.sv-site { display: grid; gap: 16px; align-content: start; min-width: 0; }
+.sv-site h3 { font-family: var(--font-display); font-size: 17px; font-weight: 700; font-stretch: 112%; }
+.sv-site h3 span { font-family: var(--font); }
+.sv-site h3 span { display: block; font-size: var(--fs-cap, 12px); font-weight: 400; margin-top: var(--sp-2, 8px); line-height: 1.45; color: var(--ash); }
+.sv-doors { display: grid; border-top: 1px solid var(--line-soft); }
+.sv-doors li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--line-soft); font-size: var(--fs-ui, 13px); }
+.sv-doors .sv-n { font-weight: 600; font-size: var(--fs-body, 15px); }
+.sv-doors small { display: block; color: var(--ash); font-size: var(--fs-cap, 12px); }
+
+.sv-map { display: block; width: 100%; max-width: 340px; height: auto; justify-self: center; border-radius: var(--r-md); }
+
+.sv-scroll { overflow-x: auto; }
+.sv-list td:nth-child(3) small { display: block; }
+.sv-list td:nth-child(4) { text-align: left; }
+.sv-list td:nth-child(2) { text-align: center; }
+.sv-list .sv-row { font-weight: 600; text-align: left; }
+.sv-list .sv-n small { margin-left: 8px; }
+
+@media (max-width: 1080px) {
+  .sv-two, .sv-sites { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  .sv-map { max-width: 280px; }
+  .sv-table { font-size: var(--fs-cap, 12px); }
+  .sv-table th, .sv-table td { padding: 8px 4px; }
+  .sv-list thead { display: none; }
+  .sv-list, .sv-list tbody { display: block; }
+  .sv-list tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 12px 0; border-bottom: 1px solid var(--line-soft); }
+  .sv-list th, .sv-list td { padding: 0; border: 0; text-align: left !important; }
+  .sv-list td:nth-child(3) small { display: inline; margin-left: 8px; }
+  .sv-list td:nth-child(4) { grid-column: 1 / -1; }
+  .sv-list td:nth-child(5) { grid-column: 2; grid-row: 2; text-align: right !important; }
+  .sv-calls ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

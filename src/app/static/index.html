@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Coravela</title>
+<link rel="icon" href="/lib/theme/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/lib/theme.css">
+<link rel="stylesheet" href="/static/theme.css">
+<script type="module" src="/static/app.js"></script>
+</head>
+<body>
+<a class="skip pill pill--solid" href="#stage">Skip to content</a>
+<div class="app" id="app">
+  <aside class="side" id="side" aria-label="Teams">
+    <a class="side__logo" id="logo" href="#/" aria-label="Coravela, start"></a>
+    <p class="side__head" id="teams-head">Teams</p>
+    <nav class="teams" id="teams" aria-labelledby="teams-head"></nav>
+    <div class="side__foot" data-write><a class="btn-text" id="add-team" href="#/">Add team</a></div>
+    <div class="side__user" id="user" hidden><span class="side__who"><b id="user-name"></b><small id="user-sub"></small></span>
+      <button class="btn-text" id="logout" type="button">Log out</button></div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+  <div class="main">
+    <header class="top is-empty" id="top">
+      <div class="top__row">
+        <button class="pill menu-btn" id="menu-btn" type="button" aria-controls="side" aria-expanded="false">Teams</button>
+        <div class="team-title" id="team-title"></div>
+      </div>
+      <nav class="nav" id="nav" aria-label="Team"></nav>
+      <div class="loading-bar" id="loading" aria-hidden="true"></div>
+    </header>
+    <main class="stage" id="stage" tabindex="-1"></main>
+  </div>
+</div>
+</body>
+</html>

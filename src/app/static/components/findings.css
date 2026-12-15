@@ -1,0 +1,90 @@
+/* The Findings tab (views/indicators_findings.js) on the Indicators look (indicators.css), design v3: a finding is a
+   card as on the website's tour (dark, a warm corner); its sentence the brightest thing, its action in amber after
+   an IF/THEN-style rule, its numbers one table aligned right with the team's row in fire and the other teams' in
+   silver. Tokens only (theme.css). */
+.fd-main { display: grid; gap: var(--sp-6); max-width: calc(var(--frame, 1440px) - 2 * var(--pad, 32px)); }
+.fd-list { display: grid; gap: var(--sp-3); }
+.fd-card { padding: var(--sp-5) var(--sp-6); border-radius: var(--r-lg, 20px); border: 1px solid var(--line-warm); background: var(--glow), var(--card);
+  display: grid; gap: var(--sp-4); min-width: 0; animation: rise 0.5s var(--ease) both; }
+.fd-card + .fd-card { background: var(--glow-soft), var(--card); border-color: var(--line); }
+
+/* the level mark alone (in Leads, whose heading says the word) */
+.ib.fd-habit { font-weight: 400; }
+.ib.fd-bare::before { margin-right: 0; }
+
+/* the sentence, its facts line and the action (7 columns), the figures (5) */
+.fd-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--sp-4) var(--gutter, 24px); align-items: start; }
+.fd-grid.fd-grid-wide { grid-template-columns: minmax(0, 1fr); }
+.fd-grid-wide .fd-figs { max-width: 760px; }
+.fd-sentence { margin: 0; font-family: var(--font-display); font-size: 24px; font-weight: 700; font-stretch: 112%; letter-spacing: -0.015em; line-height: 1.2; max-width: 34ch; text-wrap: pretty; }
+/* the facts line: marks and numbers in --ash, each one's words in its tooltip */
+.fd-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-5); margin-top: var(--sp-3);
+  font-size: var(--fs-cap); color: var(--iv-ash); font-variant-numeric: tabular-nums; }
+.fd-f { display: inline-flex; align-items: center; gap: var(--sp-2); white-space: nowrap; cursor: default; }
+.fd-dots { display: inline-flex; gap: 2px; }
+.fd-dots i { width: 6px; height: 6px; border-radius: 50%; border: 1px solid var(--iv-dim); }
+.fd-dots i.on { background: var(--flame); border-color: var(--flame); }
+/* the action: the website's rule card, "then" in amber */
+.fd-do { margin: var(--sp-4) 0 0; padding: var(--sp-3) var(--sp-4); border-radius: var(--r-md, 14px); border: 1px solid rgba(255, 170, 60, 0.3);
+  background: linear-gradient(145deg, rgba(255, 145, 21, 0.14), rgba(255, 193, 7, 0.04)); font-size: var(--fs-body); font-weight: 600; color: var(--amber); max-width: 52ch; }
+.fd-do::before { content: "Then"; display: inline-block; min-width: 3.4em; margin-right: var(--sp-2); font-size: var(--fs-eyebrow); font-weight: 800; letter-spacing: 0.12em;
+  text-transform: uppercase; color: rgba(255, 255, 255, 0.5); }
+
+.fd-figs { overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--iv-line) transparent; min-width: 0; }
+.fd-figs table { border-collapse: collapse; font-size: var(--fs-ui); width: 100%; }
+.fd-figs th { text-align: left; font-weight: 400; color: var(--iv-ash); font-size: var(--fs-cap); padding: 0 var(--sp-4) 4px 0;
+  border-bottom: 1px solid var(--iv-strong); vertical-align: bottom; }
+.fd-figs td { padding: 4px var(--sp-4) 4px 0; border-bottom: 1px solid var(--iv-line); vertical-align: baseline; }
+.fd-figs th.num, .fd-figs td.num { text-align: right; white-space: nowrap; }
+.fd-figs th:last-child, .fd-figs td:last-child { padding-right: 0; }
+.fd-figs td.num b { font-weight: 700; }
+.fd-figs tbody tr:first-child:not(.is-field):not(.is-version) td.num b { color: var(--flame); }
+.fd-figs tr.is-field td, .fd-figs tr.is-version td { color: var(--iv-ash); }
+.fd-figs tr.is-field td b, .fd-figs tr.is-version td b { font-weight: 400; }
+/* the team: an orange dot; the other teams: a silver one */
+.fd-mark { display: inline-block; flex: none; width: 8px; height: 8px; border-radius: 50%; margin-right: var(--sp-2); background: var(--flame); vertical-align: 0;
+  box-shadow: 0 0 6px rgba(255, 148, 21, 0.6); }
+.fd-mark.is-field { background: var(--silver); box-shadow: none; }
+.fd-line .fd-mark { margin-right: 0; }
+.fd-members { max-width: 100%; }
+.fd-members td:first-child { min-width: 240px; }
+
+.fd-watch { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.fd-watch:empty { display: none; }
+.fd-rp { display: grid; gap: var(--sp-2); }
+.fd-rp .rl-wrap { max-height: 168px; }
+.fd-why ul { margin: var(--sp-1) 0 0; padding-left: var(--sp-4); display: grid; gap: var(--sp-1); font-size: var(--fs-ui); color: var(--iv-ash); max-width: 96ch; }
+
+/* the leads under one line, then what was checked and not there */
+.fd-leads > h2 { font-family: var(--font-display); font-size: var(--fs-title); font-weight: 700; font-stretch: var(--iv-wide); letter-spacing: -0.015em; margin: 0; }
+.fd-note { margin: var(--sp-1) 0 var(--sp-3); color: var(--iv-ash); font-size: var(--fs-ui); max-width: var(--measure); }
+/* under the coach's questions and drawn as they are (questions.css .cq): a rule above, the same heading, no card */
+.fd-checked { margin: var(--sp-6) 0 0; padding-top: var(--sp-5); border-top: 1px solid var(--line); }
+.fd-checked > h2 { font-size: var(--fs-title); font-weight: var(--fw-strong); margin: 0; }
+.fd-checked ul { margin: var(--sp-3) 0 0; padding: 0; list-style: none; max-width: min(100%, 880px); font-size: var(--fs-ui); }
+.fd-checked li { border-bottom: 1px solid var(--iv-line); }
+.fd-checked .iv-fold { border-top: 0; }
+.fd-checked .iv-fold[open] { padding-bottom: var(--sp-2); }
+.fd-checked .iv-fold > summary { min-height: 32px; gap: var(--sp-4); }
+.fd-checked .iv-fold > summary > span { margin-left: 0; color: var(--iv-ink); }
+.fd-checked .iv-fold > summary > span:first-of-type { flex: 1 1 auto; min-width: 0; }
+.fd-checked .iv-fold > summary > .fd-came { flex: none; color: var(--iv-ash); font-size: var(--fs-cap); }
+.fd-checked .iv-fold > p { margin: 0 0 0 var(--sp-4); color: var(--iv-ash); }
+.fd-checked p { margin: var(--sp-3) 0 0; font-size: var(--fs-ui); }
+
+@media (max-width: 1100px) {
+  .fd-grid { grid-template-columns: minmax(0, 1fr); }
+  .fd-figs table { width: auto; min-width: min(100%, 420px); }
+}
+@media (max-width: 600px) {
+  .fd-card { padding: var(--sp-4); border-radius: var(--r-md, 14px); }
+  .fd-sentence { font-size: 18px; }
+  .fd-do { font-size: var(--fs-ui); }
+    .fd-figs table { width: 100%; min-width: 0; }
+  .fd-figs th, .fd-figs td { padding-right: var(--sp-2); }
+  .fd-figs th.num { white-space: normal; }
+  .fd-members td:first-child { min-width: 0; }   /* the names wrap: the table fits the card (it was cut past its edge) */
+  .fd-line { gap: var(--sp-1) var(--sp-3); }
+  .fd-members th, .fd-members td { font-size: var(--fs-cap); }
+  .fd-watch .iv-pill { white-space: normal; text-align: left; }
+}

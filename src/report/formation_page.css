@@ -1,0 +1,77 @@
+/* formation matching's page (formation_page.js): a type as a hero strip (the medoid's setup on the map, its name,
+   how many rounds, how they end) over its members' table */
+.fmap { width: 100%; height: auto; display: block; border-radius: var(--r); background: var(--bg-deep); }
+.fmap .ar circle { fill: var(--t); fill-opacity: 0.9; stroke: #000; stroke-width: 3; }
+body.fm-CT .fmap .ar circle { fill: var(--ct); }
+.fmap .ar text { fill: #000; font: 700 34px var(--font-display); text-anchor: middle; }
+.fmap .ar text.an { fill: #fff; font: 600 26px var(--font); paint-order: stroke; stroke: #000; stroke-width: 6px; }
+
+@media (min-width: 901px) { body[class^="fm-"] .main { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+
+/* the strip: map left, the name and the count right */
+.grp.ft { padding: 0; overflow: hidden; }
+.ft-hero { display: grid; grid-template-columns: 172px minmax(0, 1fr); gap: 0 18px; padding: 14px; }
+.ft-main { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.ft-l1 { display: flex; align-items: center; gap: 6px 10px; flex-wrap: wrap; }
+.ft-l1 .k { font: 600 var(--fs-sm) var(--font-display); color: var(--accent); min-width: 0; padding: 0 6px; line-height: 20px; border: 1px solid rgba(var(--accent-rgb), 0.4); border-radius: var(--r-sm); }
+.ft-name { margin: 0; font: 600 var(--fs-xl)/1.2 var(--font-display); letter-spacing: -0.01em; }
+.ft-l1 .lr.all { margin-left: auto; }
+.ft-big { display: flex; align-items: baseline; gap: 4px 12px; flex-wrap: wrap; font-size: var(--fs-sm); }
+.ft-big > b { font: 700 40px/0.9 var(--font-display); color: var(--accent); letter-spacing: -0.02em; }
+.ft-big > .dim { font-size: var(--fs-md); margin-right: 6px; }
+.chips.ft-end { margin-top: 0; align-items: center; gap: 6px; }
+.ft-buys { font-size: var(--fs-sm); margin-left: 4px; }
+.ft-seq { margin: 0; font-size: var(--fs-sm); line-height: 1.45; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.ft .field { margin-top: 0; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.ft .field .chips { margin-top: 0; flex: 1 1 0; min-width: 0; }
+.ft .chip.fld { display: inline-flex; align-items: center; gap: 4px; padding: 1px 2px 1px 7px; }
+.ft .chip.fld .lr { width: 22px; height: 18px; margin-left: 2px; }
+
+/* the members: dense, no zebra, the medoid's row amber */
+.ft .tablewrap { border-top: 1px solid var(--line-soft); padding: 2px 14px 8px; overflow-x: auto; }
+table.mem { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+table.mem th { text-align: left; font-weight: 500; color: var(--text-3); padding: 8px 8px 6px 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
+table.mem th[title] { cursor: help; text-decoration: underline dotted var(--line-strong); text-underline-offset: 3px; }
+table.mem td { padding: 5px 8px 5px 0; border-bottom: 1px solid var(--line-soft); vertical-align: middle; transition: background 0.12s; }
+table.mem tbody tr:last-child td { border-bottom: 0; }
+table.mem tbody tr:hover td { background: var(--surface-2); }
+table.mem tr.med td { color: var(--accent); }
+table.mem tr.med td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+table.mem td.bt { white-space: nowrap; text-align: right; }
+table.mem td:nth-last-child(6), table.mem td:nth-last-child(2) { white-space: nowrap; }
+table.mem td:nth-last-child(2) { font-size: var(--fs-xs); }
+table.mem td.bt .lr + .lr { margin-left: 4px; }
+table.mem td.bt .tag { margin-right: 4px; }
+.lr { font: inherit; font-size: var(--fs-xs); font-weight: 700; color: var(--text-2); background: none; border: 1px solid var(--line-strong); border-radius: var(--r-sm); padding: 0 5px; margin-left: 4px; cursor: pointer; }
+.lr:hover { color: var(--accent); border-color: var(--accent); }
+#fm-note:empty { display: none; }
+.tag.men { color: var(--accent); border-color: rgba(var(--accent-rgb), 0.5); white-space: nowrap; }
+#fm-note { color: var(--accent); }
+.left .chance-table { padding: 0 2px; }
+@media (max-width: 700px) {
+  .ft-hero { grid-template-columns: 104px minmax(0, 1fr); gap: 0 12px; padding: 12px; }
+  .ft-name { font-size: var(--fs-lg); }
+  .ft-big > b { font-size: 30px; }
+  .ft-seq { display: none; }
+  .ft .chip.fld .faint { display: none; }
+  /* a member as a small card: the distance, the round and its formation, when and how it ended, the buttons */
+  .ft .tablewrap { padding: 0 10px 6px; overflow: visible; }
+  table.mem, table.mem tbody { display: block; }
+  table.mem thead { display: none; }
+  table.mem tr { display: grid; grid-template-columns: 38px minmax(0, 1fr) minmax(0, 1fr) auto; grid-template-areas: "d r r b" "d f f b" "d a e b";
+    gap: 1px 8px; align-items: center; padding: 7px 0 7px 6px; border-bottom: 1px solid var(--line-soft); }
+  table.mem tbody tr:last-child { border-bottom: 0; }
+  table.mem td { display: block; padding: 0; border: 0; min-width: 0; }
+  table.mem td:first-child { grid-area: d; }
+  table.mem td:nth-last-child(6) { grid-area: r; font-weight: 600; }
+  table.mem td:nth-last-child(5) { grid-area: f; }
+  table.mem td:nth-last-child(4) { grid-area: a; }
+  table.mem td:nth-last-child(2) { grid-area: e; }
+  table.mem td.bt { grid-area: b; display: flex; gap: 4px; align-items: center; }
+  table.mem td.bt .lr + .lr { margin-left: 0; }
+  table.mem td:nth-child(2), table.mem td:nth-child(3), table.mem td:nth-last-child(7),
+  table.mem td:nth-last-child(3) { display: none; }
+  table.mem tr.med { box-shadow: inset 3px 0 0 var(--accent); }
+  table.mem tr.med td:first-child { box-shadow: none; }
+  table.mem tbody tr:hover td { background: none; }
+}

@@ -1,0 +1,85 @@
+/* the overlay (overlay.js): a sheet over the page, the radar left, the checklist right; stacked on a phone */
+body.ov-open { overflow: hidden; }
+.ov { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; background: var(--bg); color: var(--text); }
+.ov[hidden] { display: none; }
+.ov-top { display: flex; align-items: baseline; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+.ov-title { margin: 0; font: 600 var(--fs-lg) var(--font-display); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ov-count { font-size: var(--fs-sm); white-space: nowrap; }
+.ov-x { margin-left: auto; font: inherit; font-size: var(--fs-sm); font-weight: 600; color: var(--text); background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: var(--r-sm); padding: 3px 12px; cursor: pointer; }
+.ov-x:hover { border-color: var(--accent); }
+.ov-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 360px); gap: 16px; padding: 12px 16px; }
+.ov-stage { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; min-height: 0; overflow-y: auto; }   /* a wrapped options row stays reachable on a short screen */
+.ov-mapwrap, .ov-ctl, .ov-opts, .ov-legend { width: min(100%, calc(100vh - 200px)); }
+.ov-mapwrap { position: relative; aspect-ratio: 1; }
+.ov-map { touch-action: none; cursor: crosshair; }
+/* the box dragged over the radar to pick rounds by their players */
+.ov-box { position: absolute; pointer-events: none; border: 1px solid var(--ink, #e9e5dd); background: rgba(233, 229, 221, 0.10); }
+.ov-box[hidden] { display: none; }
+.ov-map { display: block; width: 100%; height: 100%; border-radius: var(--r); background: #050505; cursor: crosshair; }
+.ov-pick { position: absolute; transform: translate(12px, -50%); padding: 3px 8px; font-size: var(--fs-sm); white-space: nowrap; background: var(--surface-3); border: 1px solid var(--line-strong); border-radius: var(--r-sm); pointer-events: none; }
+.ov-pick.flip { transform: translate(calc(-100% - 12px), -50%); }
+.ov-pick span { color: var(--text-2); }
+.ov-ctl { display: flex; align-items: center; gap: 10px; }
+.ov-ctl .pp { min-width: 64px; font: inherit; font-size: var(--fs-sm); font-weight: 700; color: var(--accent-ink); background: var(--accent); border: 1px solid var(--accent); border-radius: var(--r-sm); padding: 3px 10px; cursor: pointer; }
+/* a fixed width, so the seek bar beside it does not jump when the clock's words change at the plant */
+.ov-ctl .clk { flex: none; width: 24ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-sm); color: var(--text-2); }
+.ov-scrub { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; }
+.ov-scrub input { width: 100%; margin: 0; accent-color: var(--accent); }
+.ov-zero { position: absolute; top: -5px; bottom: -5px; width: 2px; margin-left: -1px; background: var(--accent); border-radius: 1px; pointer-events: none; }
+.ov-zero[hidden] { display: none; }
+.ov-ticks { position: absolute; inset: 0; pointer-events: none; }
+.ov-tick { position: absolute; bottom: -6px; width: 3px; height: 7px; margin-left: -1px; background: var(--c); border-radius: 1px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.7); pointer-events: auto; }
+.ov-tick.x { bottom: auto; top: -8px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; }
+.ov-opts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: var(--fs-sm); }
+.ov-opts .chk { display: inline-flex; align-items: center; gap: 5px; color: var(--text-2); cursor: pointer; }
+.ov-opts .chk[hidden] { display: none; }
+/* the toggles by kind: one row a group, its name in a fixed column so the groups line up */
+.ov-show { flex-direction: column; align-items: stretch; gap: 6px; }
+.ov-tg { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.ov-tgh { flex: 0 0 5.5em; font-size: 12px; font-weight: 600; color: var(--text-3, var(--text-2)); }
+.ov-range { display: inline-flex; gap: 8px; color: var(--text-2); }
+.ov-range input { width: 4.2em; font: inherit; color: var(--text); background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: var(--r-sm); padding: 1px 4px; }
+.ov-legend { margin: 0; font-size: var(--fs-sm); display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.ov-legend .key { display: inline-flex; align-items: center; gap: 6px; color: var(--text-2); }
+.ov .sw { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6); }
+.ov .sw.no { width: auto; min-width: 18px; height: 16px; padding: 0 3px; border-radius: 8px; color: #0b0d10; font: 700 10px/16px var(--font); text-align: center; font-variant-numeric: tabular-nums; }
+.ov button.sw.no { border: 0; cursor: pointer; }
+.ov button.sw.no:hover, .ov-row.solo button.sw.no { box-shadow: 0 0 0 2px var(--text); }
+.ov-row.solo { background: var(--surface-2); }
+.ov-fade input { width: 90px; accent-color: var(--accent); }
+.ov-list { min-height: 0; overflow-y: auto; border-left: 1px solid var(--line); padding-left: 14px; }
+.ov-grp + .ov-grp { margin-top: 16px; }
+.ov-grp header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; margin-bottom: 6px; }
+.ov-grp h3 { margin: 0; font: 600 var(--fs-md) var(--font-display); }
+.ov-grp h3 .num { font: 400 var(--fs-sm) var(--font); margin-left: 4px; }
+.ov-acts { display: inline-flex; gap: 4px; }
+.ov-grp ul { list-style: none; margin: 0; padding: 0; }
+.ov-row { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto auto 2.8em; align-items: center; gap: 8px; padding: 3px 4px; font-size: var(--fs-sm); border-radius: var(--r-sm); }
+.ov-row:hover, .ov-row:focus-within { background: var(--surface-2); }
+.ov-row.pick { background: var(--accent-soft); box-shadow: inset 2px 0 0 var(--accent); }
+.ov-row input { margin: 0; accent-color: var(--accent); }
+.ov-row .nm { cursor: pointer; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ov-row .num { text-align: right; }
+.ov-row.med .nm { font-weight: 600; }
+.ov-grp.fld .nm { color: var(--text-2); }
+@media (max-width: 900px) {
+  .ov { overflow-y: auto; }
+  .ov-body { flex: none; grid-template-columns: minmax(0, 1fr); padding: 10px 16px 24px; }
+  .ov-mapwrap, .ov-ctl, .ov-opts, .ov-legend { width: 100%; }
+  .ov-ctl { flex-wrap: wrap; }
+  .ov-ctl .clk { min-width: 0; flex: 1; }
+  .ov-scrub { flex-basis: 100%; order: 3; }
+  .ov-list { border-left: 0; padding-left: 0; border-top: 1px solid var(--line); padding-top: 12px; overflow: visible; }
+  .ov-top { align-items: center; }
+  .ov-title { white-space: normal; font-size: var(--fs-md); }
+}
+/* the replay's controls: the clock in the display face, the explanation one line until hovered */
+.ov-top { min-height: 52px; align-items: center; }
+.ov-title { font-size: var(--fs-lg); }
+.ov-x { background: transparent; border-color: var(--line-strong); }
+.ov-x:hover { color: var(--accent); }
+.ov-ctl .clk { font: 600 var(--fs-lg) var(--font-display); color: var(--text); }
+.ov-legend { color: var(--text-3); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; cursor: default; }
+.ov-legend:hover, .ov-legend:focus-within { -webkit-line-clamp: unset; color: var(--text-2); }
+.ov-grp h3 { font-size: var(--fs-md); }
+.ov-row.med .nm { color: var(--accent); }

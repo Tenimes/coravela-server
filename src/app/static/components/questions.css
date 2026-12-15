@@ -1,0 +1,43 @@
+/* The coach's questions under an Indicators tab's content (views/indicators_questions.js): one table, a row a question. */
+.cq { margin: var(--sp-6) 0 0; padding-top: var(--sp-5); border-top: 1px solid var(--line); }
+.cq-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-2) var(--sp-4); margin-bottom: var(--sp-3); }
+.cq-head h2 { font-size: var(--fs-title); font-weight: var(--fw-strong); margin: 0; }
+.cq-head p { margin: 0; font-size: var(--fs-ui); color: var(--ash); }
+.cq-tbl { overflow-x: auto; }
+.cq table { border-collapse: collapse; font-size: var(--fs-ui); width: auto; min-width: min(100%, 880px); }
+.cq th { text-align: left; font-weight: 400; color: var(--ash); font-size: var(--fs-cap); padding: 0 var(--sp-5) 6px 0; border-bottom: 1px solid var(--line-strong); white-space: nowrap; }
+.cq td { padding: 5px var(--sp-5) 5px 0; border-bottom: 1px solid var(--line); vertical-align: baseline; height: var(--row); }
+.cq th.num, .cq td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cq td:last-child, .cq th:last-child { padding-right: 0; }
+.cq-row--rest td { color: var(--ash); }
+.cq-row--rest .cq-team b, .cq-row .cq-ask { color: var(--ink); }
+.cq-row--rest .cq-ask { color: var(--ash); }
+.cq-row--finding .cq-ask, .cq-row--lead .cq-ask { font-weight: var(--fw-strong); }
+.cq-name { font-weight: var(--fw-strong); color: var(--ink); margin-left: var(--sp-2); }
+.cq-pc { color: var(--dim); font-size: var(--fs-cap); margin-left: var(--sp-1); }
+.cq-none { color: var(--dim); }
+.cq-else, .cq-field { color: var(--ash); }
+.cq-verdict { white-space: nowrap; color: var(--ash); font-size: var(--fs-cap); }
+.cq-lv { font-size: var(--fs-cap); font-weight: var(--fw-strong); letter-spacing: var(--track-caps); text-transform: uppercase; margin-right: var(--sp-2); color: var(--ink); }
+.cq-lv--finding { color: var(--flame); }
+.cq-row--finding .cq-verdict span, .cq-row--lead .cq-verdict span { color: var(--ink); }
+.cq-watch { white-space: nowrap; text-align: right; }
+.cq-watch .iv-play + .iv-play { margin-left: var(--sp-1); }
+.cq-watch .iv-play.on { color: var(--ink); border-color: var(--ink); }
+.cq-row.on td { background: var(--surface); }
+.cq-rp { margin-top: var(--sp-4); }
+.cq .sym-in { display: inline-flex; align-items: center; vertical-align: -2px; margin: 0 1px; }
+
+@media (max-width: 720px) {
+  .cq table, .cq tbody, .cq tr, .cq td { display: block; width: 100%; min-width: 0; }
+  .cq thead { display: none; }
+  .cq tr { display: grid; grid-template-columns: 1fr auto; gap: 2px var(--sp-3); padding: var(--sp-2) 0; border-bottom: 1px solid var(--line); }
+  .cq td { border: 0; padding: 0; height: auto; text-align: left; }
+  .cq td.num { text-align: left; }
+  .cq-ask { grid-column: 1 / -1; }
+  .cq-team, .cq-else, .cq-field { grid-column: 1; }
+  .cq-else:empty, .cq-field:empty, .cq-team:empty { display: none; }
+  .cq-else::before, .cq-field::before { content: attr(data-h) " "; color: var(--dim); font-size: var(--fs-cap); }
+  .cq-verdict { grid-column: 1; white-space: normal; }
+  .cq-watch { grid-column: 2; grid-row: 2 / span 3; align-self: start; }
+}

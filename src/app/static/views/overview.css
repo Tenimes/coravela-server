@@ -1,0 +1,298 @@
+/* The overview views (team_overview.js, map_overview.js) and the panels inside them (movement, economy, saves), on
+   designs/visual_language.md (design v3, the website's look): a section is a dark card with a warm corner; its title
+   in Archivo, its key figures wide and heavy, the first one in amber; a comparison is fire (the scouted team) against
+   silver (the other teams); bars are round and grow in once. Colours and sizes only from theme.css's tokens. */
+.ovw {
+  --o-track: rgba(255, 255, 255, 0.08);
+  --o-fill: var(--silver);
+  --o-team: var(--hot-grad);
+  --o-flame-soft: color-mix(in srgb, var(--flame) 42%, transparent);
+  --o-fig: 168px;            /* the figure column of every figure row, so the figures of a page line up */
+  --o-bar: 6px;
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-5, 24px); max-width: var(--max); width: 100%; margin: 0;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.ovw > *, .ovw-sec > * { min-width: 0; }
+/* a section: the website's card; the page's first one lit */
+.ovw-sec { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-5, 24px); min-width: 0; align-content: start;
+  padding: var(--sp-6, 32px); border-radius: var(--r-lg, 20px); border: 1px solid var(--line); background: var(--glow-soft), var(--card); }
+.ovw > .ovw-sec:first-child, .ovw > .ovw-hero + .ovw-sec, .ovw-sec.is-lit { background: var(--glow), var(--card); border-color: var(--line-warm); }
+.ovw > .ovw-sec { animation: rise 0.5s var(--ease) both; }
+.ovw > .ovw-sec:nth-child(2) { animation-delay: 0.05s; } .ovw > .ovw-sec:nth-child(3) { animation-delay: 0.1s; }
+.ovw > .ovw-sec:nth-child(4) { animation-delay: 0.15s; } .ovw > .ovw-sec:nth-child(n+5) { animation-delay: 0.2s; }
+.ovw h3 { font-size: var(--fs-ui, 13px); font-weight: 600; line-height: 1.5; }
+.ovw small { font-size: var(--fs-cap, 12px); color: var(--ash); font-weight: 400; }
+.ovw b { font-weight: 600; }
+.ovw .is-few { opacity: 0.6; }
+.ovw .num { font-family: var(--font); font-weight: 600; font-stretch: 100%; letter-spacing: 0; line-height: 1.2; font-variant-numeric: tabular-nums lining-nums; }
+.ovw .is-quiet { color: var(--dim); }
+
+/* a section's head: the title with its "?" and a control at the row's end, then at most one short finding */
+.ovw-head { position: relative; display: grid; gap: var(--sp-2, 8px); }
+.ovw-head__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2, 8px) var(--sp-3, 12px); }
+.ovw-head__aside { margin-left: auto; }
+
+/* the "?": how a section is read, a floating note under the title on the section's left edge */
+/* small and quiet (a big boxed "?" read as an error): a faint ring, brighter only on hover or open */
+.ovw-ask summary { display: grid; place-items: center; width: 14px; height: 14px; border: 1px solid var(--line); border-radius: 50%;
+  font-size: 9px; font-weight: 600; line-height: 1; color: var(--dim); cursor: pointer; list-style: none; transition: color 0.1s, border-color 0.1s; }
+.ovw-ask summary::-webkit-details-marker { display: none; }
+.ovw-ask summary:hover, .ovw-ask[open] summary { color: #111; border-color: var(--amber); background: var(--amber); }
+.ovw-ask summary:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.ovw-ask__pop { position: absolute; z-index: 20; left: 0; top: calc(100% + var(--sp-2, 8px)); width: min(60ch, 100%); padding: var(--sp-4, 16px) var(--sp-5, 24px);
+  background: var(--glow-soft), var(--surface); border: 1px solid var(--line-warm); border-radius: var(--r-md, 14px); font-size: var(--fs-ui, 13px); line-height: 1.6;
+  color: var(--ash); box-shadow: var(--shadow-float); }
+.ovw-ask__pop a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--amber-line); text-underline-offset: 3px; }
+.ovw-title { font-family: var(--font-display); font-size: var(--fs-title, 22px); font-weight: 700; font-stretch: 112%; letter-spacing: -0.015em; line-height: 1.15; text-transform: none; }
+.ovw-lede { font-size: var(--fs-body, 15px); line-height: 1.6; color: var(--ink); max-width: var(--measure, 68ch); }
+.ovw-method { font-size: var(--fs-ui, 13px); line-height: 1.6; color: var(--ash); max-width: var(--measure, 68ch); padding-left: var(--sp-3, 12px); border-left: 2px solid var(--amber); }
+.ovw-lede a, .ovw-method a { color: inherit; text-decoration: underline; text-decoration-color: var(--amber-line); text-underline-offset: 3px; }
+.ovw-lede a:hover, .ovw-method a:hover { text-decoration-color: var(--amber); }
+
+/* a sub-heading inside a block: the website's eyebrow, a short note after it */
+.ovw-sub { font-size: var(--fs-eyebrow, 11px); font-weight: 700; line-height: 16px; letter-spacing: var(--track-eyebrow, 0.14em); text-transform: uppercase; color: var(--amber); }
+.ovw-sub span { font-weight: 400; color: var(--ash); letter-spacing: 0; text-transform: none; font-size: var(--fs-cap, 12px); margin-left: var(--sp-1, 4px); }
+
+/* figure rows: the figure wide and heavy, on its baseline what it is, then the comparison */
+.ovw-kpis { display: grid; border-top: 1px solid var(--line); }
+.ovw-kpi { display: grid; grid-template-columns: var(--o-fig) minmax(0, 220px) minmax(0, 1fr); gap: 0 var(--sp-5, 24px); align-items: baseline;
+  padding: var(--sp-2, 8px) 0; border-bottom: 1px solid var(--line); }
+.ovw-kpi__n { font-family: var(--font-display); font-size: var(--fs-num, 40px); font-weight: 800; font-stretch: 125%; line-height: 1; letter-spacing: -0.02em; text-align: right;
+  white-space: nowrap; color: var(--ink); }
+.ovw-kpi__n small { font-family: var(--font); font-size: var(--fs-cap, 12px); color: var(--ash); font-weight: 400; font-stretch: 100%; letter-spacing: 0; }
+.ovw .ovw-of { font-family: var(--font); font-size: var(--fs-cap, 12px); margin: 0 0.4em; color: var(--ash); font-weight: 400; font-stretch: 100%; letter-spacing: 0; }
+.ovw-kpi__label { font-size: var(--fs-body, 15px); color: var(--ink); font-weight: 500; }
+.ovw-kpi__note { font-size: 14px; color: color-mix(in srgb, var(--ink) 72%, var(--ash)); }
+.ovw-kpi__note b { color: var(--ink); }
+/* a figure that opens its rounds: one rule under the whole figure, not under each of its parts */
+.ovw-kpi__n .mv-r, .ovw-kpi__n .sv-n { text-decoration: none; border-bottom: 1px solid var(--line-strong); padding-bottom: 2px; transition: border-color 0.15s; }
+.ovw-kpi__n .mv-r:hover, .ovw-kpi__n .sv-n:hover { border-bottom-color: var(--amber); }
+
+/* the team overview: a section's visual over 8 of the 12 columns, its key numbers stacked over the other 4 */
+.ovw-split { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter, 24px); row-gap: var(--sp-6, 32px); align-items: start; }
+.ovw-split__main { grid-column: span 8; min-width: 0; display: grid; gap: var(--sp-5, 24px); }
+/* the side starts on the visual's first rule: under the height of the visual's caption (.ovw-sub) and its gap */
+.ovw-split__side { grid-column: span 4; min-width: 0; display: grid; gap: var(--sp-5, 24px); align-content: start;
+  padding-top: calc(16px + var(--sp-5, 24px)); }
+.ovw-split__side .ovw-kpis { border-top: 0; gap: var(--sp-2, 8px); }
+.ovw-split__side .ovw-kpi { grid-template-columns: minmax(0, 1fr); gap: var(--sp-1, 4px); padding: var(--sp-4, 16px) var(--sp-5, 24px);
+  border: 1px solid var(--line); border-radius: var(--r-md, 14px); background: var(--card-2); }
+.ovw-split__side .ovw-kpi__n { text-align: left; }
+/* the section's key figure: amber, with the website's soft amber light behind it */
+.ovw-split__side .ovw-kpi:first-child { background: var(--glow), var(--card-2); border-color: var(--line-warm); }
+.ovw-split__side .ovw-kpi:first-child .ovw-kpi__n { position: relative; color: var(--amber); isolation: isolate; }
+.ovw-split__side .ovw-kpi:first-child .ovw-kpi__n::before { content: ""; position: absolute; z-index: -1; left: -24px; top: -20px; width: 150px; height: 90px; background: var(--glow-amber); pointer-events: none; }
+.ovw-split__side .ovw-kpi__label { color: var(--ink); font-weight: 600; }
+.ovw-split__side .ovw-kpi__note { font-size: 14px; }
+
+/* who does what: a card a player as on the website's tour (dark, the fire in its corner), his roles as badges in
+   their colours, his numbers as small bars, the role's leader in fire */
+/* one column per shown player (--n, set by the page): a hidden stand-in leaves no empty slot */
+.ovw-pcs { display: grid; grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); gap: var(--sp-3, 12px); }
+.ovw-pc { display: grid; gap: var(--sp-3, 12px); align-content: start; padding: var(--sp-4, 16px); border-radius: var(--r-md, 14px);
+  background: radial-gradient(130% 70% at 100% 0%, rgba(232, 76, 16, 0.42), rgba(94, 15, 4, 0.18) 45%, transparent 70%), var(--card-2);
+  border: 1px solid var(--line-warm); color: var(--ink); --o-track: rgba(255, 255, 255, 0.08); --o-fill: var(--silver); }
+.ovw .ovw-pc__name { font-family: var(--font-display); font-size: var(--fs-title, 22px); font-weight: 800; font-stretch: 112%; letter-spacing: -0.02em; line-height: 1.1; overflow-wrap: anywhere; }
+.ovw-pc__role { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1, 4px); font-size: var(--fs-ui, 13px); font-weight: 600; line-height: 20px; min-height: 22px; }
+.ovw-pc__role .sym { --sym-h: 13px; }
+.ovw-pc__bars { display: grid; gap: var(--sp-2, 8px); }
+.ovw-pc__bars li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px var(--sp-2, 8px); align-items: baseline; font-size: var(--fs-cap, 12px); color: var(--ash); }
+.ovw-pc__bars li span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ovw-pc__bars li b { font-weight: 700; white-space: nowrap; color: var(--ink); }
+.ovw-pc__bars .ovw-meter { grid-column: 1 / -1; height: 4px; }
+.ovw-pc__bars li.is-hot { color: var(--ink); }
+.ovw-pc__bars li.is-hot b { color: var(--hot); }
+.ovw .ovw-pc .is-few { opacity: 0.55; }
+.ovw-pc.is-standin { background: var(--card-2); border-color: var(--line); }
+.ovw-pc.is-standin .ovw-pc__role { color: var(--ash); font-weight: 400; }
+
+.ovw-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-5, 24px) var(--sp-7, 48px); align-items: start; }
+.ovw-plain { font-size: var(--fs-ui, 13px); color: var(--ash); }
+.ovw-plain .num { font-size: var(--fs-body, 15px); color: var(--ink); margin-right: var(--sp-2, 8px); }
+.ovw-ct { display: grid; gap: var(--sp-3, 12px); }
+
+/* the Details fold: the card's footer; open, the rest of the section */
+.ovw-fold { border-top: 1px solid var(--line); margin: 0 calc(-1 * var(--sp-6, 32px)) calc(-1 * var(--sp-6, 32px)); padding: 0 var(--sp-6, 32px); border-radius: 0 0 var(--r-lg, 20px) var(--r-lg, 20px); }
+.ovw-fold[open] { background: rgba(0, 0, 0, 0.18); }
+.ovw-fold summary { display: flex; align-items: center; gap: var(--sp-3, 12px); min-height: 52px; padding: var(--sp-2, 8px) 0; cursor: pointer; list-style: none;
+  font-size: var(--fs-ui, 13px); color: var(--ink); }
+.ovw-fold summary::-webkit-details-marker { display: none; }
+.ovw-fold summary b { font-size: var(--fs-eyebrow, 11px); font-weight: 700; letter-spacing: var(--track-eyebrow, 0.14em); text-transform: uppercase; color: var(--ash); transition: color 0.15s; }
+.ovw-fold summary span { color: var(--dim); font-size: var(--fs-cap, 12px); }
+/* the chevron in a round button: down when closed, up when open */
+.ovw-fold summary::after { content: ""; order: 3; margin-left: auto; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--amber-line);
+  background: no-repeat center / 10px 10px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1.5 3.5 5 7l3.5-3.5' fill='none' stroke='%23ffc107' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  transition: transform 0.2s var(--ease), background-color 0.15s; }
+.ovw-fold[open] summary::after { transform: rotate(180deg); }
+.ovw-fold summary:hover b { color: var(--ink); }
+.ovw-fold summary:hover::after { background-color: var(--amber-soft); }
+.ovw-fold summary:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.ovw-fold[open] summary span { visibility: hidden; }
+.ovw-fold__body { padding: var(--sp-3, 12px) 0 var(--sp-6, 32px); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-6, 32px); }
+
+/* the meter: a round bar on a faint track; the team's in fire when it leads, the other teams as a white tick */
+.ovw-meter { position: relative; display: block; height: var(--o-bar); border-radius: var(--r-pill, 999px); background: var(--o-track); }
+.ovw-meter i { position: absolute; inset: 0 auto 0 0; width: var(--w); border-radius: inherit; background: var(--o-fill); transform-origin: left center; animation: grow-x 0.8s var(--ease) both; }
+.ovw-meter.is-hot i { background: var(--o-team); }
+.ovw-meter u { position: absolute; top: -4px; bottom: -4px; left: var(--m); width: 2px; margin-left: -1px; border-radius: 1px; background: #fff; text-decoration: none; }
+.ovw-tempo { display: grid; gap: var(--sp-3, 12px); }
+.ovw-tempo div { display: grid; grid-template-columns: 64px minmax(0, 1fr) 40px; gap: var(--sp-3, 12px); align-items: center; font-size: var(--fs-cap, 12px); color: var(--ash); }
+.ovw-tempo .ovw-meter:not(.is-hot) i { background: var(--o-team); }
+.ovw-tempo b { text-align: right; color: var(--ink); }
+
+/* tables: no frame, rules one way, text left, numbers right */
+.ovw-scroll { overflow-x: auto; min-width: 0; }
+.ovw-table { width: 100%; border-collapse: collapse; font-size: var(--fs-ui, 13px); }
+.ovw-table th, .ovw-table td { padding: var(--sp-2, 8px) var(--sp-3, 12px); text-align: right; border-bottom: 1px solid var(--line); font-weight: 400; vertical-align: baseline; }
+.ovw-table th:first-child { text-align: left; font-weight: 600; padding-left: 0; }
+.ovw-table thead th { color: var(--ash); font-size: var(--fs-cap, 12px); border-bottom-color: var(--line-strong); }
+.ovw-table tbody tr:hover { background: rgba(255, 255, 255, 0.025); }
+.ovw-table small { color: var(--ash); }
+
+/* row lists: each role against the other teams, plans, buys */
+.ovw-versus { display: grid; gap: var(--sp-3, 12px); }
+.ovw-versus ol, .ovw-plans { border-top: 1px solid var(--line-strong); }
+.ovw-vs { display: grid; grid-template-columns: 64px minmax(0, 1fr) minmax(0, 1.1fr); gap: var(--sp-5, 24px); align-items: center;
+  padding: var(--sp-3, 12px) 0; border-bottom: 1px solid var(--line); }
+.ovw-vs .num { font-size: var(--fs-body, 15px); text-align: right; }
+.ovw-vs__name { font-size: var(--fs-ui, 13px); font-weight: 600; line-height: 1.4; }
+.ovw-vs__name small, .ovw-plan__name small, .ovw-plan__meta small { display: block; margin-top: 2px; }
+.ovw-vs__bar { display: grid; gap: var(--sp-2, 8px); }
+.ovw-vs__bar .ovw-meter:first-child i { background: var(--o-team); }
+
+.ovw-plan { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: var(--sp-2, 8px) var(--sp-4, 16px); align-items: center;
+  padding: var(--sp-3, 12px) 0; border-bottom: 1px solid var(--line); }
+.ovw-plan .num { font-family: var(--font-display); font-size: 20px; font-weight: 800; font-stretch: 112%; grid-row: span 2; text-align: right; }
+.ovw-plan__name { font-size: var(--fs-ui, 13px); font-weight: 600; line-height: 1.4; }
+.ovw-plan__meta { font-size: var(--fs-cap, 12px); text-align: right; white-space: nowrap; }
+.ovw-plan__bar, .ovw-plan > .ovw-meter { grid-column: 2 / -1; }
+.ovw-plan__bar { position: relative; height: var(--o-bar); border-radius: var(--r-pill, 999px); background: var(--o-track); }
+.ovw-plan__bar i { position: absolute; inset: 0 auto 0 0; width: var(--w); border-radius: inherit; background: var(--lost); opacity: 0.75; transform-origin: left; animation: grow-x 0.8s var(--ease) both; }
+.ovw-plan__bar b { position: absolute; inset: 0 auto 0 0; width: var(--won); border-radius: inherit; background: var(--won); transform-origin: left; animation: grow-x 0.8s var(--ease) 0.1s both; }
+
+.ovw-tables { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-5, 24px) var(--sp-7, 48px); align-items: start; }
+.ovw-tables > div { display: grid; gap: var(--sp-3, 12px); min-width: 0; align-content: start; }
+
+/* the band chart: per step, the team's middle half and median over the other teams' (the team overview's steps are
+   named only, so their label column is narrower) */
+.ovw-line.ovw-line--steps li { grid-template-columns: 112px minmax(0, 1fr); padding: var(--sp-3, 12px) 0; }
+.ovw-line--steps .ovw-axis, .ovw-line--steps .ovw-key { margin-left: 136px; }
+/* the tempo under the step chart, its bars starting where the chart's tracks start */
+.ovw-tempo--steps .ovw-tempo, .ovw-tempo.is-ruled { gap: 0; border-top: 1px solid var(--line); }
+.ovw-tempo--steps .ovw-tempo div, .ovw-tempo.is-ruled div { min-height: 40px; border-bottom: 1px solid var(--line); }
+.ovw-tempo--steps .ovw-tempo div { grid-template-columns: 112px minmax(0, 1fr) 40px; gap: var(--sp-5, 24px); font-size: var(--fs-ui, 13px); }
+.ovw-line { display: grid; gap: var(--sp-3, 12px); }
+.ovw-line ol { display: grid; border-top: 1px solid var(--line); }
+.ovw-line li { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: var(--sp-5, 24px); align-items: center; padding: var(--sp-2, 8px) 0; border-bottom: 1px solid var(--line); }
+.ovw-line__label { font-size: var(--fs-ui, 13px); font-weight: 600; }
+.ovw-line__label small { display: block; }
+.ovw-line__track { position: relative; height: 26px; }
+.ovw-band { position: absolute; left: var(--a); width: max(6px, calc(var(--b) - var(--a))); }
+.ovw-band i { position: absolute; left: calc(var(--m) - var(--a)); top: 50%; }
+.ovw-band.is-team { top: 4px; height: 8px; border-radius: var(--r-pill, 999px); background: linear-gradient(90deg, rgba(232, 56, 13, 0.55), rgba(255, 154, 31, 0.7)); }
+.ovw-band.is-team i { width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: #fff4e3;
+  box-shadow: 0 0 0 3px rgba(255, 160, 60, 0.35), 0 0 12px rgba(255, 170, 60, 0.8); }
+.ovw-band.is-others { bottom: 3px; height: 2px; border-radius: 1px; background: var(--o-fill); }
+.ovw-band.is-others i { width: 2px; height: 10px; margin: -5px 0 0 -1px; border-radius: 1px; background: var(--ink); }
+.ovw-axis { position: relative; height: 16px; margin-left: 204px; font-size: var(--fs-cap, 12px); color: var(--dim); }
+.ovw-axis span { position: absolute; left: var(--x); transform: translateX(-50%); }
+.ovw-key { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2, 8px) var(--sp-3, 12px); font-size: var(--fs-cap, 12px); color: var(--ash); margin-left: 204px; }
+.ovw-key span { display: inline-block; flex: none; }
+.ovw-key__team { position: relative; width: 28px; height: 6px; border-radius: 3px; background: linear-gradient(90deg, rgba(232, 56, 13, 0.55), rgba(255, 154, 31, 0.7)); }
+.ovw-key__team::after { content: ""; position: absolute; left: 9px; top: -2px; width: 10px; height: 10px; border-radius: 50%; background: #fff4e3; box-shadow: 0 0 8px rgba(255, 170, 60, 0.8); }
+.ovw-key__others { width: 28px; height: 2px; margin-left: var(--sp-3, 12px); background: var(--o-fill); }
+
+/* the map overview's head: the result as the page's statement in the website's display type, each match a chip */
+.ovw-hero { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3, 12px); padding: var(--sp-6, 32px);
+  border-radius: var(--r-xl, 24px); border: 1px solid var(--line-warm); overflow: hidden;
+  background: radial-gradient(70% 120% at 100% 0%, rgba(255, 154, 31, 0.45), rgba(232, 67, 15, 0.28) 35%, rgba(94, 15, 4, 0.2) 60%, transparent 80%), var(--card);
+  animation: rise 0.5s var(--ease) both; }
+.ovw-hero__title { font-family: var(--font-display); font-size: clamp(28px, 3.4vw, 48px); font-weight: 800; font-stretch: 125%; letter-spacing: -0.025em; line-height: 1.02;
+  text-transform: uppercase; max-width: 22ch; }
+.ovw-hero__title .num { font-family: var(--font-display); font-weight: 800; font-stretch: 125%; color: var(--amber); letter-spacing: -0.02em; line-height: inherit; }
+.ovw-hero__title .ovw-of { font-size: 0.5em; text-transform: none; }
+.ovw-hero .ovw-lede { color: var(--ash); }
+.ovw-matches { display: grid; grid-template-columns: repeat(auto-fill, minmax(208px, 1fr)); gap: var(--sp-2, 8px); margin-top: var(--sp-4, 16px); }
+.ovw-matches li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--sp-3, 12px); align-items: baseline; padding: var(--sp-2, 8px) var(--sp-3, 12px);
+  border-radius: var(--r, 8px); border: 1px solid var(--line); background: rgba(10, 12, 15, 0.55); }
+/* a match won green, lost red (theme --won / --lost) */
+.ovw-matches li.is-won { border-color: var(--won-line); background: linear-gradient(90deg, var(--won-soft), transparent 70%), rgba(10, 12, 15, 0.55); }
+.ovw-matches li.is-lost { border-color: var(--lost-line); background: linear-gradient(90deg, var(--lost-soft), transparent 70%), rgba(10, 12, 15, 0.55); }
+.ovw-match__opp { font-size: var(--fs-ui, 13px); font-weight: 600; }
+.ovw-match__opp small { margin-left: var(--sp-2, 8px); color: var(--dim); }
+.ovw-matches li.is-won .ovw-match__opp small { color: var(--won); font-weight: 600; }
+.ovw-matches li.is-lost .ovw-match__opp small { color: var(--lost); font-weight: 600; }
+.ovw-matches .num { font-size: var(--fs-ui, 13px); text-align: right; }
+.ovw-matches .num span { color: var(--dim); margin: 0 2px; }
+.ovw-match__pistols { grid-column: 1 / -1; color: var(--dim) !important; }
+
+/* the two sides next to each other, each a card */
+.ovw-sides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-5, 24px); align-items: start; }
+.ovw-sides { --o-fig: 128px; align-items: stretch; }
+/* each side's Details on one line with the other side's */
+.ovw-side { grid-template-rows: auto auto 1fr auto; }
+.ovw-side .ovw-side__plants { align-self: start; }
+.ovw-sides .ovw-kpi { grid-template-columns: var(--o-fig) minmax(0, 1fr); }
+.ovw-sides .ovw-kpi__note { grid-column: 2; padding-bottom: var(--sp-1, 4px); }
+.ovw-sides .ovw-kpi__n { font-size: 28px; }
+.ovw-sides .ovw-kpi:first-child .ovw-kpi__n { color: var(--amber); }
+.ovw-side__plants { display: grid; grid-template-columns: minmax(0, 168px) minmax(0, 1fr); gap: var(--sp-5, 24px); align-items: center; }
+
+/* the plants map: the radar, each site washed in by its share of the plants (overview_parts.js regionMap) */
+.ovw-map { display: block; width: 100%; height: auto; border-radius: var(--r-md, 14px); }
+
+/* how the rounds ended: a row per outcome, its bar (the bright part won), the counts aligned */
+.ovw-ends { display: grid; gap: var(--sp-2, 8px); min-width: 0; }
+.ovw-ends li { display: grid; grid-template-columns: 64px minmax(0, 1fr) 72px; gap: 0 var(--sp-3, 12px); align-items: center; padding: var(--sp-1, 4px) 0; font-size: var(--fs-ui, 13px); }
+.ovw-ends__bar { position: relative; display: block; height: 10px; border-radius: 3px; background: var(--o-track); }
+.ovw-ends__bar i, .ovw-ends__bar b { position: absolute; inset: 0 auto 0 0; border-radius: inherit; transform-origin: left; animation: grow-x 0.8s var(--ease) both; }
+.ovw-ends__bar i { width: var(--n); background: var(--lost); opacity: 0.75; }
+.ovw-ends__bar b { width: var(--won); background: var(--won); }
+.ovw-ends__n { text-align: right; white-space: nowrap; }
+.ovw-ends__o { grid-column: 2 / -1; color: var(--dim) !important; }
+
+@media (max-width: 1280px) {
+  .ovw-pcs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 1080px) {
+  .ovw-tables, .ovw-sides, .ovw-two { grid-template-columns: 1fr; }
+  .ovw-split__main, .ovw-split__side { grid-column: 1 / -1; }
+  .ovw-split__side { padding-top: 0; }
+  .ovw-split__side .ovw-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--sp-2, 8px); border-top: 0; }
+}
+@media (max-width: 860px) {
+  .ovw { --o-fig: 112px; gap: var(--sp-4, 16px); }
+  .ovw-sec { padding: var(--sp-4, 16px); border-radius: var(--r-md, 14px); }
+  .ovw-fold { margin: 0 calc(-1 * var(--sp-4, 16px)) calc(-1 * var(--sp-4, 16px)); padding: 0 var(--sp-4, 16px); border-radius: 0 0 var(--r-md, 14px) var(--r-md, 14px); }
+  .ovw-hero { padding: var(--sp-5, 24px) var(--sp-4, 16px); border-radius: var(--r-lg, 20px); }
+  .ovw-sides { --o-fig: 112px; }
+  .ovw-kpi { grid-template-columns: var(--o-fig) minmax(0, 1fr); gap: 0 var(--sp-4, 16px); }
+  .ovw-kpi__note { grid-column: 2; padding-bottom: var(--sp-1, 4px); }
+  .ovw-kpi__n, .ovw-sides .ovw-kpi__n { font-size: 24px; font-stretch: 112%; }
+  .ovw-pcs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2, 8px); }
+  .ovw-pc { padding: var(--sp-3, 12px); }
+  .ovw .ovw-pc__name { font-size: 17px; }
+  .ovw-split__side .ovw-kpis { grid-template-columns: minmax(0, 1fr); }
+  .ovw-split__side .ovw-kpi { grid-template-columns: var(--o-fig) minmax(0, 1fr); gap: 0 var(--sp-4, 16px); padding: var(--sp-3, 12px) var(--sp-4, 16px); }
+  .ovw-split__side .ovw-kpi__n { text-align: right; }
+  .ovw-split__side .ovw-kpi:first-child .ovw-kpi__n::before { display: none; }
+  .ovw-line.ovw-line--steps li { grid-template-columns: 96px minmax(0, 1fr); gap: var(--sp-3, 12px); }
+  .ovw-line--steps .ovw-axis, .ovw-line--steps .ovw-key { margin-left: 108px; }
+  .ovw-tempo--steps .ovw-tempo div { grid-template-columns: 96px minmax(0, 1fr) 40px; gap: var(--sp-3, 12px); }
+  .ovw-hero__title { font-size: 26px; }
+  .ovw-matches { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ovw-match__pistols { display: none; }
+  .ovw-side__plants { grid-template-columns: 1fr; }
+  .ovw-side__plants .ovw-map { max-width: 220px; }
+  .ovw-vs { grid-template-columns: 48px minmax(0, 1fr); gap: var(--sp-2, 8px) var(--sp-4, 16px); }
+  .ovw-vs__bar { grid-column: 1 / -1; }
+  .ovw-plan { grid-template-columns: 40px minmax(0, 1fr) auto; gap: var(--sp-2, 8px) var(--sp-3, 12px); }
+  .ovw-line li { grid-template-columns: 1fr; gap: var(--sp-2, 8px); }
+  .ovw-axis, .ovw-key { margin-left: 0; }
+  .ovw-table th, .ovw-table td { padding: var(--sp-2, 8px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ovw *, .ovw > .ovw-sec, .ovw-hero { animation: none !important; transition: none !important; }
+}
+/* the team in two or three sentences, on top of Who does what (components/team_summary.js) */
+.ovw-summary { margin: 0; max-width: 68ch; font-size: var(--fs-lede, 1.125rem); line-height: 1.55; color: var(--ink); }

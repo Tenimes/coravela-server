@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Coravela, log in</title>
+<link rel="icon" href="/lib/theme/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/lib/theme.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; overflow: hidden; color: var(--text);
+         font-family: var(--font); background: var(--bg-deep); }
+  /* the backdrop: two slow brand glows over a faint radar grid that fades out from the centre */
+  .bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+  .bg::before { content: ""; position: absolute; inset: 0;
+    background-image: linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse 60% 55% at 50% 45%, #000 20%, transparent 75%); }
+  .glow { position: absolute; width: 620px; height: 620px; border-radius: 50%; filter: blur(110px); opacity: 0.32; }
+  .glow.a { background: var(--brand); top: -220px; left: -160px; animation: drift 18s ease-in-out infinite alternate; }
+  .glow.b { background: #e84c10; bottom: -260px; right: -180px; opacity: 0.22; animation: drift 22s ease-in-out infinite alternate-reverse; }
+  @keyframes drift { to { transform: translate(90px, 60px) scale(1.08); } }
+  @media (prefers-reduced-motion: reduce) { .glow { animation: none; } }
+
+  .card { position: relative; z-index: 1; width: min(400px, calc(100vw - 32px)); padding: 44px 40px 36px;
+          border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.08);
+          background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+          backdrop-filter: blur(24px) saturate(140%); -webkit-backdrop-filter: blur(24px) saturate(140%);
+          box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+          animation: rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .card::before { content: ""; position: absolute; left: 40px; right: 40px; top: -1px; height: 1px;
+          background: linear-gradient(90deg, transparent, rgba(255, 145, 21, 0.8), transparent); }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+  .logo { display: block; color: #fff; margin: 0 0 36px; }
+  .logo svg { display: block; height: 26px; width: auto; }
+  h1 { font-family: var(--font-display); font-size: 26px; font-weight: 700; letter-spacing: -0.01em; margin: 0 0 8px; color: #fff; }
+  p.lede { margin: 0 0 30px; color: var(--text-2); font-size: 14px; line-height: 1.5; }
+
+  .field { position: relative; margin: 0 0 14px; }
+  .field input { width: 100%; height: 52px; padding: 20px 14px 6px; font: inherit; font-size: 15px; color: #fff;
+          background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px;
+          transition: border-color 0.15s, box-shadow 0.15s, background 0.15s; }
+  .field input:hover { border-color: rgba(255, 255, 255, 0.18); }
+  .field input:focus { outline: none; border-color: var(--brand); background: rgba(0, 0, 0, 0.5);
+          box-shadow: 0 0 0 4px rgba(255, 145, 21, 0.14); }
+  /* the label sits in the box and moves up once it holds text or has focus */
+  .field label { position: absolute; left: 15px; top: 16px; font-size: 15px; color: var(--text-3); pointer-events: none;
+          transition: top 0.15s, font-size 0.15s, color 0.15s; }
+  .field input:focus + label, .field input:not(:placeholder-shown) + label { top: 7px; font-size: 11px; color: var(--text-2); }
+  .field.pw input { padding-right: 64px; }
+  .show { position: absolute; right: 8px; top: 10px; height: 32px; padding: 0 10px; border: 0; border-radius: 8px;
+          background: transparent; color: var(--text-3); font: inherit; font-size: 12px; cursor: pointer; }
+  .show:hover { color: #fff; background: rgba(255, 255, 255, 0.06); }
+
+  .go { width: 100%; height: 50px; margin-top: 10px; border: 0; border-radius: 12px; cursor: pointer;
+        font: inherit; font-size: 15px; font-weight: 700; color: #160b00;
+        background: linear-gradient(135deg, #ffb340, var(--brand) 55%, #f06a12);
+        box-shadow: 0 10px 30px rgba(255, 145, 21, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+        transition: transform 0.12s, box-shadow 0.15s, filter 0.15s; }
+  .go:hover { filter: brightness(1.06); box-shadow: 0 14px 36px rgba(255, 145, 21, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+  .go:active { transform: translateY(1px); }
+  .go:disabled { opacity: 0.7; cursor: default; filter: none; }
+  .go .spin { display: none; width: 16px; height: 16px; margin: -3px 8px 0 0; vertical-align: middle; border-radius: 50%;
+        border: 2px solid rgba(22, 11, 0, 0.3); border-top-color: #160b00; animation: spin 0.7s linear infinite; }
+  .go:disabled .spin { display: inline-block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .err { display: none; margin: 16px 0 0; padding: 10px 12px; border-radius: 10px; font-size: 13px; line-height: 1.4;
+         color: #ffb4a8; background: rgba(255, 90, 70, 0.1); border: 1px solid rgba(255, 90, 70, 0.25); }
+  .err.on { display: block; animation: shake 0.3s; }
+  @keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+  .foot { margin: 26px 0 0; text-align: center; font-size: 12px; color: var(--text-3); }
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"><div class="glow a"></div><div class="glow b"></div></div>
+<main class="card">
+  <div class="logo" id="logo" role="img" aria-label="Coravela"></div>
+  <h1>Welcome back</h1>
+  <p class="lede">Log in to see your team's scouting.</p>
+  <form id="f" novalidate>
+    <div class="field">
+      <input id="u" name="username" placeholder=" " autocomplete="username" autocapitalize="off" spellcheck="false" required autofocus>
+      <label for="u">Username</label>
+    </div>
+    <div class="field pw">
+      <input id="p" name="password" type="password" placeholder=" " autocomplete="current-password" required>
+      <label for="p">Password</label>
+      <button class="show" id="show" type="button" aria-controls="p" aria-pressed="false">Show</button>
+    </div>
+    <button class="go" id="go" type="submit"><span class="spin" aria-hidden="true"></span><span id="go-text">Log in</span></button>
+    <p class="err" id="err" role="alert"></p>
+  </form>
+  <p class="foot">Access is by invitation. Ask your Coravela contact for a login.</p>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const f = $('f'), go = $('go'), goText = $('go-text'), err = $('err'), show = $('show');
+  // the wordmark inline, so its letters take the page's white (in an <img> its currentColor is black)
+  fetch('/lib/theme/logo.svg').then((r) => (r.ok ? r.text() : '')).then((svg) => { $('logo').innerHTML = svg; });
+  show.addEventListener('click', () => {
+    const on = f.password.type === 'password';
+    f.password.type = on ? 'text' : 'password';
+    show.textContent = on ? 'Hide' : 'Show';
+    show.setAttribute('aria-pressed', String(on));
+    f.password.focus();
+  });
+  const fail = (text) => { err.textContent = text; err.classList.remove('on'); void err.offsetWidth; err.classList.add('on'); };
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!f.username.value.trim() || !f.password.value) return fail('Enter your username and password.');
+    err.classList.remove('on');
+    go.disabled = true;
+    goText.textContent = 'Logging in';
+    try {
+      const res = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: f.username.value.trim(), password: f.password.value }) });
+      if (res.ok) { location.replace('/' + location.hash); return; }
+      const body = await res.json().catch(() => ({}));
+      fail(body.error || 'The login failed. Try again.');
+    } catch {
+      fail('The server could not be reached. Try again.');
+    }
+    go.disabled = false;
+    goText.textContent = 'Log in';
+    f.password.select();
+  });
+</script>
+</body>
+</html>

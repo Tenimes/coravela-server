@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+output/
+workspace/
+database/node_cache/
+database/region_cache/
+*.dem
+*.log
+*.env
+users.json
+sessions.json

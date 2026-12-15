@@ -1,0 +1,33 @@
+/* the CT pushes section (ct_pushes_page.js) in the indicator page's design language (indicators_page.css .play / .ph):
+   one card, the rounds with a push as its hero; the tree against the other teams, then every push */
+#cpush { margin: 0 0 16px; }
+#cpush .ph h3 { font-size: var(--fs-xl); }
+#cpush .lede { margin: 0; font-size: var(--fs-sm); }
+#cpush ul.faint { margin: 4px 0 0; padding-left: 18px; font-size: var(--fs-sm); }
+#cpush h4 { margin: 0; padding: 12px 16px 0; font-size: var(--fs-sm); font-weight: 600; color: var(--text-2); }
+#cpush .tablewrap { border-top: 1px solid var(--line-soft); padding: 2px 16px 10px; }
+#cpush .cp-list { max-height: 460px; overflow-y: auto; }
+#cpush .cp-opts { padding: 6px 16px 0; }
+#cpush .cp-opts select { font: inherit; color: var(--text); background: var(--surface-2); border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm); padding: 2px 6px; max-width: 100%; }
+#cpush table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+#cpush th { text-align: left; font-weight: 500; color: var(--text-3); padding: 8px 8px 6px 0; border-bottom: 1px solid var(--line);
+  white-space: nowrap; position: sticky; top: 0; background: var(--bg); }
+#cpush td { padding: 5px 8px 5px 0; border-bottom: 1px solid var(--line-soft); vertical-align: middle; }
+#cpush tbody tr:last-child td { border-bottom: 0; }
+#cpush tbody tr:hover td, #cpush tr.on td { background: var(--surface-2); }
+#cpush td.bt { text-align: right; white-space: nowrap; }
+#cpush td .faint { font-size: var(--fs-xs); }
+#cpush table.vs tr.d0 td.pw { font-weight: 600; }
+#cpush table.vs tr.d1 td.pw { padding-left: 14px; }
+#cpush table.vs tr.d2 td.pw { padding-left: 30px; color: var(--text-2); }
+.cp-side { font-size: var(--fs-xs); padding: 0 4px; border-radius: var(--r-sm); border: 1px solid currentColor; }
+.cp-side.s-CT { color: var(--ct); }
+.cp-side.s-T { color: var(--t); }
+.cp-side.s-contested { color: var(--text-3); }
+@media (max-width: 700px) {
+  #cpush .tablewrap { padding: 2px 12px 8px; }
+  #cpush table.pushes th:nth-child(4), #cpush table.pushes td:nth-child(4), #cpush table.pushes th:nth-child(7),
+  #cpush table.pushes td:nth-child(7), #cpush table.pushes th:nth-child(9), #cpush table.pushes td:nth-child(9),
+  #cpush table.pushes th:nth-child(10), #cpush table.pushes td:nth-child(10) { display: none; }
+}
