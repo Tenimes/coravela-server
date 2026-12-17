@@ -143,8 +143,10 @@ class Strat:
             return f"Split {self.site} + {'B' if self.site == 'A' else 'A'}"
         if self.kind == "rush":
             return f"Dry rush {self.site}"
-        # "Late A Main", "Fast B Ramp": a lane already named after its site is not prefixed again
-        where = self.route if self.route.startswith(f"{self.site} ") else f"{self.site} {self.route}"
+        # "Late A-Main", "Fast B Ramp": a lane already named after its site is not prefixed again (the editor's
+        # names join words with a hyphen since the regions were renamed, older maps with a space)
+        named = self.route.startswith((f"{self.site} ", f"{self.site}-"))
+        where = self.route if named else f"{self.site} {self.route}"
         return f"{TEMPO_WORD[self.kind]} {where}"
 
 
